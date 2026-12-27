@@ -1,0 +1,46 @@
+{% macro topbar(title="", class_="", loading=False, scroll="none", visible=True, size=None, variant=None, haptic=True, items=None, active=None) -%}
+  <header class="ui-topbar {{ class_ }}"
+    {{ ui.attrs({'data-scroll': scroll, 'data-visible': 'true' if visible else 'false', 'data-size': size, 'data-variant': variant}) }}>
+    <div class="ui-topbar-brand flex items-center gap-2">
+      <a href="{{ url_for('main.index') }}" class="ui-topbar-logo flex items-center gap-2 font-semibold text-foreground">
+        {% if loading %}
+          <span class="skeleton bg-muted rounded-lg inline-block" style="width:24px;height:24px;" aria-hidden="true"></span>
+        {% else %}
+          <span class="ui-logo-mark" aria-hidden="true"></span>
+        {% endif %}
+      </a>
+      {% if title %}
+        {% if loading %}
+          <span class="skeleton bg-muted rounded h-3.5 w-16 inline-block" aria-hidden="true"></span>
+        {% else %}
+          <span class="ui-topbar-title text-sm">{{ title }}</span>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    {% if items %}
+    <nav class="ui-topbar-nav" aria-label="Основная навигация" data-ui-desktop-only>
+      {% set hap = 'off' if not haptic else (haptic if haptic is string else 'nav') %}
+      {% for item in items %}
+        {% set is_active = (active == item.name) %}
+        <button type="button"
+          class="ui-topbar-nav-item {{ 'is-active' if is_active else '' }}"
+          data-screen-url="{{ item.url }}"
+          data-screen-name="{{ item.name }}"
+          data-haptic="{{ hap }}"
+          onclick="window.showScreen('{{ item.url }}')"
+          aria-label="{{ item.label }}"
+          {% if is_active %}aria-current="page"{% endif %}>
+          <span class="ui-topbar-nav-icon">{{ ui.icon(item.icon, loading=loading) }}</span>
+          <span class="ui-topbar-nav-label">{{ item.label }}</span>
+        </button>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    <div class="ui-topbar-actions flex items-center gap-1">
+      {{ ui.notification_button(label="Уведомления", badge_dot=True, loading=loading, haptic=haptic) }}
+      {{ ui.icon_button("user", label="Профиль", onclick="window.uiOpenPanel('profile')", loading=loading, haptic=haptic) }}
+    </div>
+  </header>
+{%- endmacro %}

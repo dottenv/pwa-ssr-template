@@ -1,0 +1,96 @@
+{% macro preview(name) -%}
+{% if name == "alert" %}
+  <div class="space-y-2">
+    {{ ui.alert("Информация", variant="info") }}
+    {{ ui.alert("Успешно", variant="success") }}
+    {{ ui.alert("Ошибка", variant="danger") }}
+    {{ ui.alert("Загрузка", loading=True) }}
+  </div>
+{% elif name == "backbutton" %}
+  <div class="flex items-center gap-2">
+    {{ ui.backbutton() }}
+    {{ ui.backbutton(label="Назад", variant="outline", size="md") }}
+  </div>
+{% elif name == "badge" %}
+  <div class="flex items-center gap-2">
+    {{ ui.badge("Новый", variant="primary") }}
+    {{ ui.badge("Готово", variant="success") }}
+    {{ ui.badge("Ошибка", variant="destructive") }}
+  </div>
+{% elif name == "button" %}
+  <div class="flex flex-wrap items-center gap-2">
+    {{ ui.button("Главная") }}
+    {{ ui.button("Контурная", variant="outline") }}
+    {{ ui.button("Загрузка", loading=True) }}
+    {{ ui.button("r-add", processing="r-add") }}
+    {{ ui.button("r-full", processing="r-full") }}
+  </div>
+{% elif name == "card" %}
+  {{ ui.card(title="Заголовок карточки", body="Текст карточки", footer=ui.button("Действие", variant="outline", size="sm")) }}
+{% elif name == "dock" %}
+  {{ ui.dock(items=[{"name": "home", "label": "Главная", "icon": "home", "url": "#", "badge_dot": False}], active="home") }}
+{% elif name == "floating_button" %}
+  {{ ui.floating_button(icon_name="settings", label="Настройки") }}
+{% elif name == "form" %}
+  {% call ui.form(class_="space-y-3") %}
+    {{ ui.input(name="dev-name", label="Имя", placeholder="Введите имя") }}
+    {{ ui.button("Отправить", type="submit") }}
+  {% endcall %}
+{% elif name == "icon" %}
+  <div class="flex items-center gap-3">
+    {{ ui.icon("home") }}{{ ui.icon("search") }}{{ ui.icon("user") }}{{ ui.icon("settings") }}{{ ui.icon("bell") }}
+  </div>
+{% elif name == "icon_button" %}
+  <div class="flex items-center gap-2">
+    {{ ui.icon_button("bell", label="Уведомления", badge_dot=True) }}
+    {{ ui.icon_button("user", label="Профиль", badge_count=3) }}
+  </div>
+{% elif name == "input" %}
+  {{ ui.input(name="dev-email", type="email", label="Почта", placeholder="name@example.com") }}
+{% elif name == "main_button" %}
+  {{ ui.main_button("Сохранить", id="dev-main-button", static=True, mode="sticky") }}
+{% elif name == "metric_carousel" %}
+  {{ ui.metric_carousel([
+    {"label": "Выручка", "value": "128 400 ₽", "change": "+12%", "tone": "success"},
+    {"label": "Заказы", "value": "24", "change": "-2%", "tone": "danger"}
+  ]) }}
+{% elif name == "note" %}
+  {{ ui.note(title="Подсказка", text="Информационный блок") }}
+{% elif name == "panel" %}
+  {{ ui.panel(name="dev-panel", title="Пример панели") }}
+  <p class="text-sm text-muted-foreground">Диалог панели подключается глобально и открывается через window.uiOpenPanel().</p>
+{% elif name == "preloader" %}
+  {{ ui.preloader() }}
+{% elif name == "pull_to_refresh" %}
+  {{ ui.pull_to_refresh() }}
+{% elif name == "select" %}
+  {{ ui.select(name="dev-select", label="Выбор", options=[{"value": "a", "label": "Вариант А"}, {"value": "b", "label": "Вариант Б"}]) }}
+{% elif name == "sheet" %}
+  {{ ui.sheet(name="dev-sheet", title="Пример шторки") }}
+  <p class="text-sm text-muted-foreground">Шторка подключается глобально и открывается через window.uiOpenPanel().</p>
+{% elif name == "skeleton" %}
+  {{ ui.skeleton(height="h-8") }}
+{% elif name == "skeleton_text" %}
+  {{ ui.skeleton_text(lines=3) }}
+{% elif name == "skeleton_image" %}
+  {{ ui.skeleton_image(height="h-24") }}
+{% elif name == "skeleton_icon" %}
+  {{ ui.skeleton_icon() }}
+{% elif name == "switch" %}
+  {{ ui.switch(name="dev-switch", label="Уведомления", description="Включить уведомления", checked=True) }}
+{% elif name == "tabs" %}
+  {{ ui.tabs(items=[{"name": "one", "label": "Первая", "content": "Содержимое первой вкладки"}, {"name": "two", "label": "Вторая", "content": "Содержимое второй вкладки"}], active="one") }}
+{% elif name == "toaster" %}
+  {{ ui.toaster(id="dev-toaster") }}
+  <p class="text-sm text-muted-foreground">Тосты показываются через window.uiToast().</p>
+{% elif name == "topbar" %}
+  {{ ui.topbar(title="Заголовок") }}
+{% elif name == "update_prompt" %}
+  {{ ui.update_prompt() }}
+  <p class="text-sm text-muted-foreground">Плашка обновления скрыта до появления новой версии.</p>
+{% elif name in ["body_open", "body_close"] %}
+  <p class="text-sm text-muted-foreground">Глобальная обёртка &lt;body&gt; (используется в макетах страниц).</p>
+{% else %}
+  <p class="text-sm text-muted-foreground">Для этого макроса пока нет примера. Добавьте его в шаблон dev/previews.html.</p>
+{% endif %}
+{%- endmacro %}

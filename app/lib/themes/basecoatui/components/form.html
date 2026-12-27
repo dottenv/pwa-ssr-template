@@ -1,0 +1,17 @@
+{% macro form(action="", method="post", hx_attrs={}, csrf=True, class_="", id="", enctype=None, autocomplete=None, novalidate=False) -%}
+<form
+  {% if id %}id="{{ id }}"{% endif %}
+  method="{{ method }}"
+  {% if action %}action="{{ action }}"{% endif %}
+  class="{{ class_ }}"
+  {% if enctype %}enctype="{{ enctype }}"{% endif %}
+  {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+  {% if novalidate %}novalidate{% endif %}
+  {% for k, v in hx_attrs.items() %} hx-{{ k }}="{{ v }}"{% endfor %}
+>
+  {% if csrf and (method | lower) == "post" %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% endif %}
+  {{ caller() }}
+</form>
+{%- endmacro %}

@@ -1,0 +1,13 @@
+{% extends "auth/layout.html" %}
+{% block title %}Вход{% endblock %}
+{% block subtitle %}Войдите в аккаунт{% endblock %}
+{% block content %}
+  {% if error %}{{ ui.alert(error, variant="danger") }}{% endif %}
+  {% call ui.form(method="post", action=(url_for('auth.login', next=next_url) if next_url else url_for('auth.login')), class_="auth-form", novalidate=True) %}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    {{ ui.input(name="username", label="Логин", value=username or "", placeholder="Введите логин") }}
+    {{ ui.input(name="password", type="password", label="Пароль", placeholder="Введите пароль") }}
+    {{ ui.button("Войти", type="submit", class_="w-full", size="lg") }}
+  {% endcall %}
+  <p class="auth-alt text-sm text-muted-foreground">Нет аккаунта? <a class="auth-link" href="{{ url_for('auth.register', next=next_url) if next_url else url_for('auth.register') }}">Зарегистрироваться</a></p>
+{% endblock %}

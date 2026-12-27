@@ -1,0 +1,5 @@
+{% macro backbutton(label="Назад", onclick="", class_="", loading=False, variant="ghost", size="icon", haptic=True) -%}
+  <button type="button" class="btn {{ class_ }}" {{ ui.attrs({'data-variant': variant, 'data-size': size, 'data-haptic': ('off' if not haptic else (haptic if haptic is string else 'btn'))}) }} aria-label="{{ label }}" {% if onclick %}onclick="{{ onclick }}"{% endif %} {% if loading %}disabled aria-busy="true"{% endif %}>
+    {{ ui.icon("arrow-left", loading=loading) }}
+  </button>
+{%- endmacro %}

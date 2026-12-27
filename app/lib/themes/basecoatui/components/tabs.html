@@ -1,0 +1,15 @@
+{% macro tabs(items, active=None, class_="", orientation="horizontal", variant=None, size=None) -%}
+<div class="tabs {{ class_ }}" id="tabs-root" {{ ui.attrs({'data-variant': variant, 'data-size': size}) }}>
+  <nav role="tablist" aria-orientation="{{ orientation }}" class="tabs-tablist">
+    {% for item in items %}
+    {% set is_active = (active is defined and active == item.name) %}
+    <button type="button" role="tab" id="tabs-tab-{{ item.name }}" aria-controls="tabs-panel-{{ item.name }}" aria-selected="{{ 'true' if is_active else 'false' }}" tabindex="{{ '0' if is_active else '-1' }}">{{ item.label }}</button>
+    {% endfor %}
+  </nav>
+  {% for item in items %}
+  <div role="tabpanel" id="tabs-panel-{{ item.name }}" aria-labelledby="tabs-tab-{{ item.name }}"{% if not (active is defined and active == item.name) %} hidden{% endif %}>
+    {{ item.content }}
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}

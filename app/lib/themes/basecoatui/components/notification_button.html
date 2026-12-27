@@ -1,0 +1,13 @@
+{% macro notification_button(label="Уведомления", icon="bell", panel_name="notifications", badge_dot=True, badge_count=None, class_="", variant="ghost", size="icon", loading=False, haptic=True) -%}
+  <div class="ui-notification relative {{ class_ }}" data-panel="{{ panel_name }}">
+    {{ ui.icon_button(icon, label=label, badge_dot=badge_dot, badge_count=badge_count, onclick="window.uiToggleNotifications(); if (event) event.stopPropagation();", variant=variant, size=size, loading=loading, haptic=haptic) }}
+    <div class="ui-notification-dropdown" role="menu" aria-hidden="true">
+      <div class="ui-notification-dropdown-head">
+        <span class="text-sm font-semibold text-foreground">{{ label }}</span>
+      </div>
+      <div class="ui-notification-dropdown-list">
+        <p class="text-sm text-muted-foreground">Нет новых уведомлений</p>
+      </div>
+    </div>
+  </div>
+{%- endmacro %}

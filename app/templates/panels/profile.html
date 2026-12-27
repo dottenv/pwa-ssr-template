@@ -1,0 +1,12 @@
+{# ui: {"label": "Профиль"} #}
+<div class="space-y-4">
+  {% if session.get('user') %}
+    <p class="text-sm text-foreground">Вы вошли как <span class="font-medium">{{ session.get('user') }}</span></p>
+    {% call ui.form(method="post", action=url_for('auth.logout')) %}
+      {{ ui.button("Выйти", type="submit", variant="outline", class_="w-full") }}
+    {% endcall %}
+  {% else %}
+    <p class="text-sm text-muted-foreground">Войдите, чтобы увидеть профиль.</p>
+    <a class="btn w-full" data-variant="primary" href="{{ url_for('auth.login') }}">Войти</a>
+  {% endif %}
+</div>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>{% block title %}Ошибка{% endblock %} — {{ engine_settings.get('pwa_app_name') or 'Приложение' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ active_theme ~ '/css/theme.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v={{ app_version() }}">
+</head>
+{{ ui.body_open(
+  data_theme=active_theme_mode|default("light"),
+  data_motion="off",
+  data_page_transition="none",
+  data_reveal="off",
+  data_ptr_disabled="on",
+  data_pwa_cache_strategy=engine_settings.get("pwa_cache_strategy", "network_first")
+) }}
+  <main class="auth-main">
+    <div class="auth-card text-center">
+      <span class="ui-logo-mark auth-logo" aria-hidden="true"></span>
+      <p class="text-5xl font-semibold text-foreground">{% block code %}500{% endblock %}</p>
+      <h1 class="text-lg font-medium text-foreground">{% block heading %}Ошибка{% endblock %}</h1>
+      <p class="text-sm text-muted-foreground">{% block message %}Что-то пошло не так.{% endblock %}</p>
+      <a class="btn w-full" data-variant="primary" href="{{ url_for('main.index') }}">На главную</a>
+    </div>
+  </main>
+{{ ui.body_close() }}
+</html>

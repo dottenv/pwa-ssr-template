@@ -1,0 +1,46 @@
+{% from "dev/previews.html" import preview %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>Компоненты темы {{ active_theme }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ active_theme ~ '/css/theme.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v={{ app_version() }}">
+  <style>
+    .dev-frame .ui-topbar,
+    .dev-frame .ui-dock,
+    .dev-frame .ui-fab,
+    .dev-frame .ui-main-button-wrap,
+    .dev-frame .ui-update-prompt,
+    .dev-frame .ui-ptr { position: static; inset: auto; transform: none; margin: 0; }
+  </style>
+</head>
+{{ ui.body_open(
+  data_theme=active_theme_mode|default("light"),
+  data_motion="off",
+  data_page_transition="none",
+  data_reveal="off",
+  data_ptr_disabled="on",
+  data_pwa_cache_strategy=engine_settings.get("pwa_cache_strategy", "network_first")
+) }}
+  <main class="mx-auto max-w-2xl space-y-6 px-4 py-6 pb-16">
+    <header class="flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-semibold text-foreground">Компоненты темы</h1>
+        <p class="text-sm text-muted-foreground">Активная тема: {{ active_theme }}. Макросов: {{ ui_component_names | length }}.</p>
+      </div>
+      <a class="btn" data-variant="outline" href="{{ url_for('main.index') }}">На главную</a>
+    </header>
+
+    {% for name in ui_component_names %}
+    <section class="card space-y-3 p-4">
+      <h2 class="text-sm font-medium text-foreground">ui.{{ name }}</h2>
+      <div class="dev-frame space-y-3">{{ preview(name) }}</div>
+    </section>
+    {% endfor %}
+  </main>
+{{ ui.body_close() }}
+</html>

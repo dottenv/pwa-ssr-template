@@ -1,0 +1,7 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f7">
+<meta name="apple-mobile-web-app-title" content="{{ engine_settings.get('pwa_app_name') or 'Приложение' if engine_settings is defined else 'Приложение' }}">
+<link rel="manifest" href="{{ url_for('main.manifest') }}">
+<link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">

@@ -1,0 +1,15 @@
+{% macro alert(message, variant="info", class_="", loading=False, size=None) -%}
+  {% set variants = {
+    "info": "alert alert-info",
+    "success": "alert alert-success",
+    "warning": "alert",
+    "danger": "alert alert-danger"
+  } %}
+  <div class="{{ variants.get(variant, variants['info']) }} {{ class_ }}" {{ ui.attrs({'data-variant': variant, 'data-size': size, 'aria-busy': 'true' if loading else None}) }}>
+    {% if loading %}
+      <div class="skeleton bg-muted rounded h-4 w-3/4"></div>
+    {% else %}
+      {{ message }}
+    {% endif %}
+  </div>
+{%- endmacro %}

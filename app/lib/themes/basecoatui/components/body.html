@@ -1,0 +1,8 @@
+{% macro body_open(data_theme="light", class_="", data_motion="full", data_page_transition="fade", data_reveal="on", data_ptr_disabled="on", data_pwa_cache_strategy="network_first") -%}
+<body {{ ui.attrs({'data-theme': data_theme, 'data-motion': data_motion, 'data-page-transition': data_page_transition, 'data-reveal': data_reveal, 'data-ptr-disabled': data_ptr_disabled, 'data-pwa-cache-strategy': data_pwa_cache_strategy}) }}
+  class="antialiased min-h-screen {{ class_ }}">
+{%- endmacro %}
+
+{% macro body_close() -%}
+</body>
+{%- endmacro %}

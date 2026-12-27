@@ -1,0 +1,14 @@
+{% macro select(name, options=[], value="", id="", label="", placeholder="Выберите...", class_="", disabled=False, variant=None, size=None, haptic=True) -%}
+  {% set sid = id or ("sel-" ~ name) %}
+  <div class="grid gap-2 {{ class_ }}">
+    {% if label %}<label for="{{ sid }}" class="text-sm font-medium">{{ label }}</label>{% endif %}
+    <select id="{{ sid }}" name="{{ name }}" class="input w-full" data-haptic="{{ 'off' if not haptic else (haptic if haptic is string else 'btn') }}" {{ ui.attrs({'data-variant': variant, 'data-size': size}) }} {% if disabled %}disabled{% endif %}>
+      {% if placeholder %}<option value="" {% if not value %}selected{% endif %} disabled>{{ placeholder }}</option>{% endif %}
+      {% for opt in options %}
+        {% set opt_value = opt.value if opt.value is defined else opt["value"] %}
+        {% set opt_label = opt.label if opt.label is defined else opt["label"] %}
+        <option value="{{ opt_value }}" {% if opt_value == value %}selected{% endif %}>{{ opt_label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{%- endmacro %}

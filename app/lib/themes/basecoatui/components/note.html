@@ -1,0 +1,16 @@
+{% macro note(title="", text="", items=None, class_="", variant=None, size=None) -%}
+  <div class="ui-note rounded-xl border bg-muted/40 p-4 {{ class_ }}" {{ ui.attrs({'data-variant': variant, 'data-size': size}) }}>
+    {% if title %}<p class="text-sm font-medium text-foreground mb-2">{{ title }}</p>{% endif %}
+    {% if text %}<p class="text-sm text-muted-foreground">{{ text }}</p>{% endif %}
+    {% if items %}
+      <div class="space-y-2">
+        {% for item in items %}
+          <p class="text-sm text-muted-foreground">
+            {% if item.label %}<span class="font-medium text-foreground">{{ item.label }}</span>{% if item.text %} — {{ item.text }}{% endif %}{% else %}{{ item.text or item }}{% endif %}
+          </p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if caller is defined %}{{ caller() }}{% endif %}
+  </div>
+{%- endmacro %}

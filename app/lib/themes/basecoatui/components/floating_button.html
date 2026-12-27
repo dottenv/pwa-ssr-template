@@ -1,0 +1,12 @@
+{% macro floating_button(icon_name="settings", label="Настройки", onclick="", class_="", loading=False, variant="outline", size="icon", haptic=True) -%}
+  <button
+    type="button"
+    class="ui-fab btn {{ class_ }}"
+    {{ ui.attrs({'data-variant': variant, 'data-size': size, 'data-haptic': ('off' if not haptic else (haptic if haptic is string else 'btn'))}) }}
+    aria-label="{{ label }}"
+    {% if onclick %}onclick="{{ onclick }}"{% endif %}
+    {% if loading %}disabled aria-busy="true"{% endif %}
+  >
+    {{ ui.icon(icon_name, size=20, loading=loading) }}
+  </button>
+{%- endmacro %}

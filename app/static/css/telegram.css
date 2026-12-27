@@ -1,0 +1,94 @@
+/* Telegram Mini App: offsets for native header/footer and safe areas. */
+
+html[data-tg] {
+  --tk-safe-top: max(env(safe-area-inset-top, 0px), var(--tgx-safe-top, var(--tg-safe-area-inset-top, 0px)));
+  --tk-safe-right: max(env(safe-area-inset-right, 0px), var(--tgx-safe-right, var(--tg-safe-area-inset-right, 0px)));
+  --tk-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tgx-safe-bottom, var(--tg-safe-area-inset-bottom, 0px)));
+  --tk-safe-left: max(env(safe-area-inset-left, 0px), var(--tgx-safe-left, var(--tg-safe-area-inset-left, 0px)));
+  --tk-content-top: var(--tgx-content-top, var(--tg-content-safe-area-inset-top, 0px));
+  --tk-content-bottom: var(--tgx-content-bottom, var(--tg-content-safe-area-inset-bottom, 0px));
+  /* Header sits below Telegram's close/menu buttons and the device notch. */
+  --tk-header-offset: max(var(--tk-content-top), var(--tk-safe-top));
+  --tk-footer-offset: max(var(--tk-content-bottom), var(--tk-safe-bottom));
+}
+
+/* Header */
+html[data-tg] .ui-topbar {
+  top: var(--tk-header-offset);
+  padding-left: calc(16px + var(--tk-safe-left));
+  padding-right: calc(16px + var(--tk-safe-right));
+}
+
+/* The page title in the header is a Mini App detail; the site keeps its look. */
+html[data-tg] .ui-topbar-title {
+  display: none;
+}
+
+html[data-tg="mini-app"] .ui-topbar-title {
+  display: inline;
+  font-weight: 600;
+}
+
+/* Mini App: no branding and no site actions (notifications, profile). */
+html[data-tg="mini-app"] .ui-topbar-logo,
+html[data-tg="mini-app"] .ui-topbar-actions {
+  display: none;
+}
+
+/* Fullscreen: Telegram draws its own close/menu controls. Our header steps
+   down below them; when the native header is present it is hidden. */
+html[data-tg-fullscreen="true"] .ui-topbar {
+  top: var(--tk-header-offset);
+  border-radius: 0;
+}
+
+html[data-tg="mini-app"][data-tg-fullscreen="true"] .ui-topbar {
+  display: none;
+}
+
+/* Content */
+html[data-tg] .app-main {
+  padding-top: calc(56px + var(--tk-header-offset) + 16px);
+  padding-bottom: calc(96px + var(--tk-footer-offset));
+}
+
+html[data-tg="mini-app"][data-tg-fullscreen="true"] .app-main {
+  padding-top: calc(var(--tk-header-offset) + 16px);
+}
+
+html[data-tg] .ui-dock {
+  bottom: calc(16px + var(--tk-footer-offset));
+}
+
+html[data-tg] .app-preloader {
+  padding-top: var(--tk-header-offset);
+  padding-bottom: var(--tk-footer-offset);
+}
+
+html[data-tg] dialog.sheet > div {
+  padding-bottom: var(--tk-content-bottom);
+}
+
+/* Test switch "Режим окна" in the engine settings panel. */
+html[data-tg-preview] .ui-topbar-logo,
+html[data-tg-preview] .ui-topbar-actions {
+  display: none;
+}
+
+html[data-tg-preview] .ui-topbar-title {
+  display: inline;
+  font-weight: 600;
+}
+
+html[data-tg-preview="fullscreen"] .ui-topbar {
+  display: none;
+}
+
+html[data-tg-preview] .app-main {
+  padding-top: calc(56px + var(--tk-header-offset) + 16px);
+}
+
+html[data-tg-preview="fullscreen"] .app-main {
+  /* 56px is the native header when Telegram reports no insets. */
+  padding-top: calc(max(56px, var(--tk-header-offset)) + 16px);
+}

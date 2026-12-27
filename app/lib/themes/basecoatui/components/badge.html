@@ -1,0 +1,7 @@
+{% macro badge(text="", variant="primary", class_="", loading=False, size=None) -%}
+  {% if loading %}
+    <span class="skeleton bg-muted rounded-full inline-block h-5 w-16 {{ class_ }}" aria-hidden="true"></span>
+  {% else %}
+    <span class="badge {{ class_ }}" {{ ui.attrs({'data-variant': variant, 'data-size': size}) }}>{{ text }}</span>
+  {% endif %}
+{%- endmacro %}

@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css && npm run build:vendor && npm run build:styles",
+    "build:css": "tailwindcss -i ./app/static/src/app.css -o ./app/static/css/app.css --minify",
+    "build:vendor": "node ./scripts/copy-vendor.mjs",
+    "build:styles": "python -m app.cli styles compile",
+    "dev": "node ./scripts/dev.mjs"
+  },
+  "dependencies": {
+    "alpinejs": "^3.17.6",
+    "basecoat-css": "^1.5.1",
+    "htmx.org": "^2.0.11"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

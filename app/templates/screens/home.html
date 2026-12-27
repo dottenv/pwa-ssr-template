@@ -1,0 +1,9 @@
+{# ui: {"label": "Главная", "icon": "home", "dock": true} #}
+<div class="space-y-4">
+  {{ ui.metric_carousel([
+    {"label": "Выручка", "value": "128 400 ₽", "change": "+12%", "tone": "success"},
+    {"label": "Заказы", "value": "24", "change": "+3", "tone": "success"},
+    {"label": "Клиенты", "value": "1 284", "change": "-2%", "tone": "danger"},
+    {"label": "Конверсия", "value": "3.2%", "change": "+0.4%", "tone": "success"}
+  ]) }}
+</div>

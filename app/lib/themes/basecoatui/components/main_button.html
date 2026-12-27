@@ -1,0 +1,11 @@
+{% macro main_button(text, id="main-button", onclick="", type="button", visible=False, static=False, form_id="", processing="none", mode="fixed", size="lg", variant="primary", class_="", haptic=True, loading=False) -%}
+  <div
+    class="ui-main-button-wrap {{ 'is-visible' if (visible or static) else '' }} {{ 'is-sticky' if mode == 'sticky' else '' }} {{ class_ }}"
+    data-main-button-wrap
+    {{ ui.attrs({'data-mode': mode, 'data-static': 'true' if static else 'false', 'data-form-id': form_id}) }}
+  >
+    <div class="ui-main-button-inner">
+      {{ ui.button(text=text, id=id, type=type, variant=variant, size=size, class_="w-full", onclick=onclick, processing=processing, haptic=haptic, loading=loading) }}
+    </div>
+  </div>
+{%- endmacro %}

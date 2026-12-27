@@ -1,0 +1,5 @@
+{% macro preloader(class_="") -%}
+  <div class="flex items-center justify-center p-6 {{ class_ }}" role="status" aria-label="Загрузка">
+    <div class="app-spinner"></div>
+  </div>
+{%- endmacro %}

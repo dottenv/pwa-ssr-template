@@ -1,0 +1,33 @@
+/* Notification dropdown */
+.ui-notification {
+  position: relative;
+}
+
+.ui-notification-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  max-width: 90vw;
+  max-height: 60vh;
+  overflow: auto;
+  display: none;
+  z-index: 60;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.ui-notification-dropdown.is-open {
+  display: block;
+}
+
+.ui-notification-dropdown-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-notification-dropdown-list {
+  padding: 12px 16px;
+}

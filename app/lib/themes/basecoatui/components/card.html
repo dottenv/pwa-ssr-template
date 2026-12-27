@@ -1,0 +1,40 @@
+{% macro card(title=None, body=None, footer=None, class_="", padded=True, loading=False, image=False, variant=None, size=None) -%}
+  <div class="card {{ class_ }} {{ 'p-5' if padded else '' }}" {{ ui.attrs({'data-variant': variant, 'data-size': size, 'aria-busy': 'true' if loading else None, 'aria-hidden': 'true' if loading else None}) }}>
+    {% if loading %}
+      {% if image %}
+        <div class="skeleton bg-muted rounded-xl w-full h-40 mb-4"></div>
+      {% endif %}
+      <div class="skeleton bg-muted rounded h-5 w-2/3 mb-3"></div>
+      <div class="space-y-2 mb-4">
+        <div class="skeleton bg-muted rounded h-3.5 w-full"></div>
+        <div class="skeleton bg-muted rounded h-3.5 w-5/6"></div>
+        <div class="skeleton bg-muted rounded h-3.5 w-2/3"></div>
+      </div>
+      {% if footer is not none %}
+        <div class="pt-4 border-t border-border">
+          <div class="skeleton bg-muted rounded h-8 w-24"></div>
+        </div>
+      {% endif %}
+    {% else %}
+      {% if title %}
+        <div class="mb-3">
+          <h3 class="text-lg font-medium text-foreground leading-tight">{{ title }}</h3>
+        </div>
+      {% endif %}
+      {% if caller is defined %}
+        <div class="mb-4">
+          {{ caller() }}
+        </div>
+      {% elif body %}
+        <div class="mb-4">
+          {{ body | safe }}
+        </div>
+      {% endif %}
+      {% if footer %}
+        <div class="pt-4 border-t border-border">
+          {{ footer | safe }}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+{%- endmacro %}

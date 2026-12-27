@@ -1,0 +1,10 @@
+{% macro switch(name, label="", checked=False, id="", description="", disabled=False, class_="", variant=None, size=None, haptic=True) -%}
+  {% set sid = id or ("sw-" ~ name) %}
+  <div class="field {{ class_ }}" data-orientation="horizontal">
+    <input type="checkbox" id="{{ sid }}" name="{{ name }}" role="switch" class="input" data-haptic="{{ 'off' if not haptic else (haptic if haptic is string else 'btn') }}" {{ ui.attrs({'data-variant': variant, 'data-size': size}) }} {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %} />
+    <div class="flex flex-col gap-0.5">
+      {% if label %}<label for="{{ sid }}">{{ label }}</label>{% endif %}
+      {% if description %}<p class="text-xs text-muted-foreground">{{ description }}</p>{% endif %}
+    </div>
+  </div>
+{%- endmacro %}

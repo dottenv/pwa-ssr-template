@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "basecoat-css";
+@source "../../templates";
+@source "../../lib/themes";
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 180ms ease-out both;
+  }
+
+  @keyframes page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

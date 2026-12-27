@@ -1,0 +1,10 @@
+[project]
+name = "pwa-ssr-template"
+version = "0.1.0"
+description = "FWAE — Flask Web App Active Engine"
+
+[project.scripts]
+fwae = "app.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app*", "bot*"]

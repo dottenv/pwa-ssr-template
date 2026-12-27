@@ -1,0 +1,3 @@
+{% macro panel(name, title="Панель", url="", side="bottom", class_="", close="gesture", size="full", variant=None, width="md") -%}
+  {{ ui.sheet(name=name, title=title, url=url, side=side, class_=class_, close=close, size=size, variant=variant, width=width) }}
+{%- endmacro %}

@@ -1,0 +1,8 @@
+{% macro pull_to_refresh(label="Потяните для обновления", loading_label="Обновление...", class_="", variant=None, size=None) -%}
+  <div class="ui-ptr {{ class_ }}" {{ ui.attrs({'data-ui': 'pull-to-refresh', 'data-variant': variant, 'data-size': size, 'aria-hidden': 'true'}) }}>
+    <div class="ui-ptr-inner">
+      <span class="ui-ptr-spinner" aria-hidden="true"></span>
+      <span class="ui-ptr-label" data-label="{{ label }}" data-loading-label="{{ loading_label }}">{{ label }}</span>
+    </div>
+  </div>
+{%- endmacro %}

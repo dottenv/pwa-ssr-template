@@ -1,0 +1,3 @@
+{% macro toaster(id="toaster", align="end", position="bottom", class_="", variant=None, size=None) -%}
+  <ol id="{{ id }}" class="toaster {{ class_ }}" {{ ui.attrs({'data-align': align, 'data-position': position, 'data-variant': variant, 'data-size': size}) }} popover="manual" role="list" aria-label="Уведомления"></ol>
+{%- endmacro %}

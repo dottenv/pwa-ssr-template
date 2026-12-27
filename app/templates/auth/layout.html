@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>{% block title %}Вход{% endblock %} — {{ engine_settings.get('pwa_app_name') or 'Приложение' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ active_theme ~ '/css/theme.css') }}?v={{ app_version() }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v={{ app_version() }}">
+</head>
+{{ ui.body_open(
+  data_theme=active_theme_mode|default("light"),
+  data_motion="full",
+  data_page_transition="none",
+  data_reveal="off",
+  data_ptr_disabled="on",
+  data_pwa_cache_strategy=engine_settings.get("pwa_cache_strategy", "network_first")
+) }}
+  <main class="auth-main">
+    <div class="auth-card">
+      <header class="auth-header">
+        <span class="ui-logo-mark auth-logo" aria-hidden="true"></span>
+        <h1 class="auth-title">{{ engine_settings.get('pwa_app_name') or 'Приложение' }}</h1>
+        <p class="auth-subtitle">{% block subtitle %}{% endblock %}</p>
+      </header>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  {{ ui.toaster(id="toaster", align="center") }}
+{{ ui.body_close() }}
+</html>

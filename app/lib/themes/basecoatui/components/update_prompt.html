@@ -1,0 +1,8 @@
+{% macro update_prompt(message="Доступно обновление приложения", action="Обновить", class_="", variant=None, size=None) -%}
+  <div id="app-update-prompt" class="ui-update-prompt {{ class_ }}" role="status" aria-live="polite" hidden {{ ui.attrs({'data-variant': variant, 'data-size': size}) }}>
+    <div class="ui-update-prompt-body">
+      <p class="ui-update-prompt-text">{{ message }}</p>
+      {{ ui.button(action, id="app-update-btn", variant="primary", size="md", onclick="window.__applyAppUpdate && window.__applyAppUpdate(this)") }}
+    </div>
+  </div>
+{%- endmacro %}

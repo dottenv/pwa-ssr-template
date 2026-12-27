@@ -1,0 +1,47 @@
+/* Slate: наследует CSS и компоненты basecoatui, меняет палитру и акценты. */
+
+:root {
+  --background: oklch(0.97 0.012 255);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --primary: oklch(0.42 0.09 255);
+  --primary-foreground: oklch(0.98 0.005 255);
+  --border: oklch(0.88 0.015 255);
+  --radius: 0.5rem;
+}
+
+.ui-logo-mark {
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+.ui-topbar {
+  border-radius: 0 0 12px 12px;
+}
+
+/* Плитки показателей из components/metric_carousel.html этой темы */
+.slate-metrics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .slate-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .slate-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.slate-metric {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 16px;
+}

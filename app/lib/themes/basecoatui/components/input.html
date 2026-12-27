@@ -1,0 +1,29 @@
+{% macro input(name, type="text", label="", value="", placeholder="", errors=None, class_="", loading=False, variant=None, size=None, haptic=True) -%}
+  {% set errors = errors or [] %}
+  <div class="field {{ class_ }}">
+    {% if label %}
+      {% if loading %}
+        <div class="skeleton bg-muted rounded h-3.5 w-24 mb-2" aria-hidden="true"></div>
+      {% else %}
+        <label class="label" for="{{ name }}">{{ label }}</label>
+      {% endif %}
+    {% endif %}
+    {% if loading %}
+      <div class="skeleton bg-muted rounded-xl h-10 w-full" aria-hidden="true"></div>
+    {% else %}
+      <input
+        type="{{ type }}"
+        name="{{ name }}"
+        value="{{ value }}"
+        placeholder="{{ placeholder }}"
+        class="input w-full {{ 'border-danger' if errors else '' }}"
+        id="{{ name }}"
+        data-haptic="{{ 'off' if not haptic else (haptic if haptic is string else 'btn') }}"
+        {{ ui.attrs({'data-variant': variant, 'data-size': size, 'aria-invalid': 'true' if errors else None}) }}
+      >
+      {% if errors %}
+        <p class="text-error mt-1">{{ errors[0] }}</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{%- endmacro %}

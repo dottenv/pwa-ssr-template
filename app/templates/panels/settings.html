@@ -1,0 +1,175 @@
+{# ui: {"label": "Настройки"} #}
+<div class="space-y-6 pb-24" id="settings-panel" data-upload-url="{{ url_for('main.upload_pwa_splash') }}">
+  <div id="settings-form" class="space-y-6">
+
+    {% set common_content %}
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">Тема</h3>
+        <p class="text-sm text-muted-foreground">Внешний вид интерфейса.</p>
+      </div>
+      {{ ui.select(
+      name="ui_theme",
+      label="Тема оформления",
+      options=available_themes,
+      value=(engine_settings.get('ui_theme') or active_theme),
+      placeholder="Выберите тему"
+      ) }}
+    </section>
+
+    {% endset %}
+
+    {% set pwa_content %}
+    {% set app_name = engine_settings.get('pwa_app_name') or 'Приложение' %}
+    {% set splash_mode = engine_settings.get('pwa_splash_mode', 'icon') %}
+    {% set splash_file = engine_settings.get('pwa_splash_file', '') %}
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">PWA</h3>
+        <p class="text-sm text-muted-foreground">Поведение установленного приложения.</p>
+      </div>
+      <div class="space-y-3">
+        {{ ui.select(
+        name="pwa_cache_strategy",
+        label="Тактика кеширования",
+        options=[
+        {"value": "network_first", "label": "Network first (актуальные данные)"},
+        {"value": "cache_first", "label": "Cache first (быстрый старт/offline)"},
+        {"value": "stale_while_revalidate", "label": "SWR (быстро + обновление в фоне)"},
+        {"value": "network_only", "label": "Network only (без кеша)"}
+        ],
+        value=engine_settings.get('pwa_cache_strategy', 'network_first'),
+        placeholder="Выберите стратегию"
+        ) }}
+        {{ ui.note(items=[
+        {"label": "Network first", "text": "сначала сеть, если офлайн — кеш."},
+        {"label": "Cache first", "text": "сначала кеш, сеть только при отсутствии."},
+        {"label": "SWR", "text": "отдаёт кеш сразу и тихо обновляет из сети."},
+        {"label": "Network only", "text": "всегда сеть, без offline-резерва."}
+        ]) }}
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">Приложение</h3>
+        <p class="text-sm text-muted-foreground">Имя в манифесте и на экране запуска.</p>
+      </div>
+      {{ ui.input(name="pwa_app_name", label="Имя приложения", value=app_name, placeholder="Например, Мой сервис") }}
+    </section>
+
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">Экран запуска</h3>
+        <p class="text-sm text-muted-foreground">Что показывать, пока приложение загружается.</p>
+      </div>
+      {{ ui.switch("pwa_show_launch_icon", label="Показывать заставку при запуске", description="Выкл — остаётся только
+      индикатор загрузки.", checked=engine_settings.get('pwa_show_launch_icon', true)) }}
+      {{ ui.select(
+      name="pwa_splash_mode",
+      label="Тип заставки",
+      options=[
+      {"value": "icon", "label": "Иконка приложения"},
+      {"value": "image", "label": "Свой файл (PNG, JPG, WebP, GIF — можно анимированный)"}
+      ],
+      value=splash_mode,
+      placeholder=""
+      ) }}
+      <div class="field">
+        <label class="label" for="pwa-splash-file-input">Файл заставки</label>
+        <input type="file" id="pwa-splash-file-input" class="input w-full"
+          accept="image/png,image/jpeg,image/webp,image/gif">
+        <p class="text-xs text-muted-foreground">До 5 МБ. GIF и WebP анимируются прямо на заставке.</p>
+        <input type="hidden" name="pwa_splash_file" id="pwa-splash-file-value" value="{{ splash_file }}">
+                  <button type="button" class="btn btn-sm" data-variant="outline" id="pwa-splash-clear" {% if not splash_file %}hidden{% endif %}>Убрать файл</button>
+      </div>
+
+      <div class="pwa-splash-preview" id="pwa-splash-preview">
+        <p class="text-sm font-medium">Предпросмотр</p>
+        <div class="pwa-splash-device" aria-hidden="true">
+          <div class="pwa-splash-screen">
+            <div class="pwa-splash-stage" id="pwa-splash-stage">
+              <span class="ui-logo-mark pwa-splash-icon" id="pwa-splash-preview-icon" {% if splash_mode=='image' and
+                splash_file %}hidden{% endif %}></span>
+              <img class="pwa-splash-file" id="pwa-splash-preview-img" src="{{ splash_file }}" alt="" {% if not
+                (splash_mode=='image' and splash_file) %}hidden{% endif %}>
+            </div>
+            <p class="pwa-splash-name" id="pwa-splash-preview-name">{{ app_name }}</p>
+            <p class="pwa-splash-off" id="pwa-splash-preview-off" hidden>Заставка выключена</p>
+            <div class="app-spinner pwa-splash-preview-spinner" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="text-xs text-muted-foreground">Так выглядит экран запуска. Файл загружается сразу при выборе.</p>
+      </div>
+    </section>
+    {% endset %}
+
+    {% set haptics_content %}
+    <section class="space-y-3">
+      <p class="text-sm font-medium">Вибро-отклик</p>
+      <div class="space-y-3">
+        {{ ui.switch("haptics_enabled", label="Вибро-отклик", description="Общий переключатель haptic feedback.",
+        checked=engine_settings.get('haptics_enabled', true)) }}
+        {{ ui.switch("haptics_nav", label="Навигация", description="Переключение экранов/док.",
+        checked=engine_settings.get('haptics_nav', true)) }}
+        {{ ui.switch("haptics_btn", label="Кнопки", description="Нажатия на кнопки действий.",
+        checked=engine_settings.get('haptics_btn', true)) }}
+        {{ ui.switch("haptics_success", label="Успех", description="Успешные действия/сохранение.",
+        checked=engine_settings.get('haptics_success', true)) }}
+        {{ ui.switch("haptics_error", label="Ошибка", description="Ошибки и предупреждения.",
+        checked=engine_settings.get('haptics_error', true)) }}
+      </div>
+    </section>
+    {% endset %}
+
+    {% set telegram_content %}
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">Telegram Mini App</h3>
+        <p class="text-sm text-muted-foreground">Проверка режима окна. Это не серверная настройка: переключатель
+          действует только на этом устройстве.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Режим окна Mini App">
+        <button type="button" class="btn btn-sm" data-variant="outline" data-tg-window="auto"
+          aria-pressed="true">Авто</button>
+        <button type="button" class="btn btn-sm" data-variant="outline" data-tg-window="normal"
+          aria-pressed="false">Обычное окно</button>
+        <button type="button" class="btn btn-sm" data-variant="outline" data-tg-window="fullscreen"
+          aria-pressed="false">Полный экран</button>
+      </div>
+      <p class="text-xs text-muted-foreground">Полный экран вызывает <code>requestFullscreen()</code> из Telegram
+        API. В обычном браузере режим только имитируется, чтобы проверить вёрстку.</p>
+      <dl id="tg-debug-status" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm"></dl>
+      <button type="button" class="btn btn-sm" data-variant="outline"
+        onclick="window.__applyAppUpdate && window.__applyAppUpdate(this)">Сбросить кеш и обновить</button>
+    </section>
+    {% endset %}
+
+    {% set ptr_content %}
+    <section class="space-y-3">
+      <p class="text-sm font-medium">Обновление жестом</p>
+      {{ ui.switch("ptr_custom_enabled", label="Кастомный pull-to-refresh", description="Выкл — нативный браузерный. Вкл
+      — кастомный компонент движка (браузерный отключается).", checked=engine_settings.get('ptr_custom_enabled', false))
+      }}
+    </section>
+    {% endset %}
+
+    {{ ui.tabs(
+    items=[
+    {"name": "common", "label": "Общие", "content": common_content},
+    {"name": "pwa", "label": "PWA", "content": pwa_content},
+    {"name": "haptics", "label": "Вибро-отклик", "content": haptics_content},
+    {"name": "telegram", "label": "Telegram", "content": telegram_content},
+    {"name": "ptr", "label": "Обновление жестом", "content": ptr_content}
+    ],
+    active="common"
+    ) }}
+
+    
+
+    {{ ui.main_button("Сохранить", id="settings-save-btn", onclick="window.__saveEngineSettings &&
+    window.__saveEngineSettings(this)", form_id="settings-form", visible=False, static=False, mode="sticky",
+    processing="r-full") }}
+  </div>
+
+</div>

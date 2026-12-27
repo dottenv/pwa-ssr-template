@@ -1,0 +1,36 @@
+{% macro button(text, type="button", variant="primary", size="md", disabled=False, hx_attrs={}, class_="", onclick="", loading=False, processing="none", id="", haptic=True) -%}
+  {% set variants = {
+    "primary": "",
+    "secondary": "btn-outline",
+    "outline": "btn-outline",
+    "ghost": "btn-ghost",
+    "destructive": "btn-destructive",
+    "danger": "btn-destructive",
+    "success": ""
+  } %}
+  {% set sizes = {
+    "sm": "btn-sm",
+    "md": "",
+    "lg": "btn-lg"
+  } %}
+  {% set proc = {'ring_add': 'r-add', 'replace': 'r-full'}.get(processing, processing) %}
+  {% if proc not in ['r-add', 'r-full'] %}{% set proc = 'none' %}{% endif %}
+  {% set dv = 'destructive' if variant in ['destructive','danger'] else ('outline' if variant in ['secondary','outline'] else ('ghost' if variant == 'ghost' else None)) %}
+
+  <button
+    {% if id %}id="{{ id }}"{% endif %}
+    type="{{ type }}"
+    class="btn {{ variants.get(variant, '') }} {{ sizes.get(size, '') }} {{ class_ }}"
+    {{ ui.attrs({'data-variant': dv, 'data-processing': proc, 'data-label': text, 'data-haptic': ('off' if not haptic else (haptic if haptic is string else 'btn'))}) }}
+    {% if disabled or loading %}disabled{% endif %}
+    {% if loading %}aria-busy="true"{% endif %}
+    {% for k, v in hx_attrs.items() %} hx-{{ k }}="{{ v }}"{% endfor %}
+    {% if onclick %} onclick="{{ onclick }}"{% endif %}
+  >
+    {% if loading %}
+      <span class="skeleton bg-muted/60 rounded h-4 w-16 inline-block" aria-hidden="true"></span>
+    {% else %}
+      <span class="ui-btn-label">{{ text }}</span>
+    {% endif %}
+  </button>
+{%- endmacro %}

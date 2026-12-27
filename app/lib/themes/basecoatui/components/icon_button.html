@@ -1,0 +1,12 @@
+{% macro icon_button(icon_name, label="", badge_count=None, badge_dot=False, onclick="", class_="", variant="ghost", loading=False, size="icon", haptic=True) -%}
+  <button type="button" class="btn relative {{ class_ }}" {{ ui.attrs({'data-variant': variant, 'data-size': size, 'data-haptic': ('off' if not haptic else (haptic if haptic is string else 'btn'))}) }} aria-label="{{ label or icon_name }}"{% if onclick %} onclick="{{ onclick }}"{% endif %}{% if loading %} aria-busy="true"{% endif %}>
+    {{ ui.icon(icon_name, loading=loading) }}
+    {% if not loading %}
+      {% if badge_dot %}
+        <span class="badge ui-badge-indicator" data-variant="destructive" aria-hidden="true"></span>
+      {% elif badge_count is not none and badge_count != 0 %}
+        <span class="badge ui-badge-indicator ui-badge-indicator-count" data-variant="destructive">{{ badge_count }}</span>
+      {% endif %}
+    {% endif %}
+  </button>
+{%- endmacro %}

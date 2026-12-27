@@ -1,0 +1,15 @@
+{% macro sheet(name, title="Панель", url="", side="bottom", class_="", close="gesture", size="full", variant=None, width="md") -%}
+  <dialog id="sheet-{{ name }}" class="sheet {{ class_ }}" {{ ui.attrs({'data-side': side, 'data-close': close, 'data-size': size, 'data-variant': variant, 'data-width': width if side in ['left','right'] else None}) }} aria-labelledby="sheet-{{ name }}-title">
+    <div>
+      <header class="flex items-center gap-2">
+        {% if close == "button" or close == "both" %}
+          {{ ui.backbutton(label="Закрыть", onclick="window.uiClosePanel('" ~ name ~ "')") }}
+        {% endif %}
+        <h2 id="sheet-{{ name }}-title">{{ title }}</h2>
+      </header>
+      <section id="sheet-body-{{ name }}" class="scrollbar" data-panel-path="{{ url }}" tabindex="0" aria-label="{{ title }}">
+        {{ ui.preloader() }}
+      </section>
+    </div>
+  </dialog>
+{%- endmacro %}

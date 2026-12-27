@@ -1,0 +1,34 @@
+{% macro dock(items, active=None, class_="", loading=False, mode="dock", scroll="none", visible=True, size=None, variant=None, haptic=True) -%}
+  {% set hap = 'off' if not haptic else (haptic if haptic is string else 'nav') %}
+  <nav class="ui-dock {{ class_ }}"
+    {{ ui.attrs({'data-mode': mode, 'data-scroll': scroll, 'data-visible': 'true' if visible else 'false', 'data-size': size, 'data-variant': variant}) }}
+    aria-label="Основная навигация">
+    {% for item in items %}
+      {% set is_active = (active == item.name) %}
+      <button type="button"
+        class="ui-dock-item {{ 'is-active' if is_active else '' }}"
+        data-screen-url="{{ item.url }}"
+        data-screen-name="{{ item.name }}"
+        data-haptic="{{ hap }}"
+        onclick="window.showScreen('{{ item.url }}')"
+        aria-label="{{ item.label }}"
+        {% if is_active %}aria-current="page"{% endif %}>
+        <span class="ui-dock-icon-wrap">
+          {{ ui.icon(item.icon, loading=loading) }}
+          {% if not loading %}
+            {% if item.badge_dot %}
+              <span class="badge ui-badge-indicator" data-variant="destructive" aria-hidden="true"></span>
+            {% elif item.badge_count is defined and item.badge_count %}
+              <span class="badge ui-badge-indicator ui-badge-indicator-count" data-variant="destructive">{{ item.badge_count }}</span>
+            {% endif %}
+          {% endif %}
+        </span>
+        {% if loading %}
+          <span class="skeleton bg-muted rounded h-3 w-10 inline-block"></span>
+        {% else %}
+          <span class="ui-dock-label">{{ item.label }}</span>
+        {% endif %}
+      </button>
+    {% endfor %}
+  </nav>
+{%- endmacro %}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru" data-tg="web">
+<head>
+  {% include "partials/head.html" %}
+  <title>{% block title %}{{ engine_settings.get('pwa_app_name') or 'Приложение' }}{% endblock %}</title>
+  {% set asset_v = app_version() %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ active_theme ~ '/css/theme.css') }}?v={{ asset_v }}">
+  {% for asset in theme_assets or [] if asset.endswith('.css') %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ active_theme ~ '/' ~ asset) }}?v={{ asset_v }}">
+  {% endfor %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/telegram.css') }}?v={{ asset_v }}">
+</head>
+
+{{ ui.body_open(
+  data_theme=active_theme_mode|default("light"),
+  data_motion=("full" if motion_enabled else "off"),
+  data_page_transition=page_transition|default("fade"),
+  data_reveal=("on" if reveal_enabled else "off"),
+  data_ptr_disabled=("on" if ptr_disabled else "off"),
+  data_pwa_cache_strategy=engine_settings.get("pwa_cache_strategy", "network_first")
+) }}
+
+  <div id="app-preloader" class="app-preloader" aria-hidden="true">
+    <div class="app-preloader-inner">
+      {% set splash_file = engine_settings.get('pwa_splash_file', '') %}
+      {% if engine_settings.get('pwa_show_launch_icon', true) %}
+        {% if engine_settings.get('pwa_splash_mode', 'icon') == 'image' and splash_file %}
+        <img class="app-preloader-splash" src="{{ splash_file }}" alt="">
+        {% else %}
+        <span class="ui-logo-mark app-preloader-logo" aria-hidden="true"></span>
+        {% endif %}
+        <p class="app-preloader-name">{{ engine_settings.get('pwa_app_name') or 'Приложение' }}</p>
+      {% endif %}
+      <div class="app-preloader-spinner"></div>
+    </div>
+  </div>
+
+  {{ ui.sidebar(items=dock_items, active=screen_name, variant=engine_settings.get('sidebar_variant', 'expanded'), behavior=engine_settings.get('sidebar_behavior', 'pinned'), brand=engine_settings.get('pwa_app_name')) }}
+
+  {% set topbar_meta = namespace(title="") %}
+  {% for item in dock_items if item.name == screen_name %}{% set topbar_meta.title = item.label %}{% endfor %}
+  {{ ui.topbar(title=topbar_meta.title, scroll="hide-auto") }}
+
+  <div id="app-ptr" class="ui-ptr-global" aria-hidden="true">
+    {{ ui.pull_to_refresh() }}
+  </div>
+
+  <main id="main-content" class="app-main">
+    {% if screen_template %}
+    {% include screen_template with context %}
+    {% endif %}
+  </main>
+
+  {{ ui.dock(items=dock_items, active=screen_name, scroll="hide-auto") }}
+
+  {% for p in panel_items %}
+  {{ ui.panel(name=p.name, title=p.title, url=url_for('main.panel', name=p.name), close="both", side=engine_settings.get('panel_side', 'bottom'), width=engine_settings.get('panel_width', 'md')) }}
+  {% endfor %}
+
+  {% for p in panel_items if p.name == 'settings' %}
+  {{ ui.floating_button(icon_name="settings", label=p.title, onclick="window.uiOpenPanel('" ~ p.name ~ "')") }}
+  {% endfor %}
+
+  {% for asset in theme_assets or [] if asset.endswith('.js') %}
+  <script src="{{ url_for('static', filename='themes/' ~ active_theme ~ '/' ~ asset) }}" defer></script>
+  {% endfor %}
+  <script src="{{ url_for('static', filename='js/telegram.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/prefetch.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/toast.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}" defer></script>
+  <script defer>
+    window.PREFETCH_PATHS = {{ prefetch_paths | tojson }};
+    window.__ENGINE_SETTINGS__ = {{ engine_settings | tojson }};
+    window.__ACTIVE_SCREEN__ = {{ (screen_name or '') | tojson }};
+    window.__CSRF_TOKEN__ = {{ csrf_token() | tojson }};
+    window.__TG_SESSION__ = {{ (session.get('telegram') or {}) | tojson }};
+    window.__APP_VERSION__ = {{ asset_v | tojson }};
+    window.setAppLoading = function (loading) {
+      var el = document.getElementById('app-preloader');
+      if (el) el.classList.toggle('hidden', !loading);
+    };
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.setAppLoading(true);
+      try {
+        await window.prefetchAll(window.PREFETCH_PATHS);
+      } finally {
+        window.setAppLoading(false);
+      }
+      if (window.__syncDock) window.__syncDock(window.location.pathname);
+      document.body.dataset.loaded = "true";
+      {% if debug_mode %}
+      if (window.__devReload) {
+        window.__devReload({{ url_for('dev_version') | tojson }}, 1000);
+      }
+      {% endif %}
+    });
+  </script>
+
+  <script src="{{ url_for('static', filename='vendor/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='vendor/alpine.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pwa.js') }}" defer></script>
+
+  {{ ui.update_prompt() }}
+  {{ ui.toaster(id="toaster", align="center") }}
+
+{{ ui.body_close() }}
+</html>
