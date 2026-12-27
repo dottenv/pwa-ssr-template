@@ -40,13 +40,19 @@ html[data-tg="mini-app"][data-tg-backbutton="native"] .ui-backbutton {
   display: none;
 }
 
-/* Fullscreen: Telegram draws its own close/menu controls. Our header steps
-   down below them; when the native header is present it is hidden. */
-html[data-tg-fullscreen="true"] .ui-topbar {
-  top: var(--tk-header-offset);
-  border-radius: 0;
+/* Mini App: header is replaced by Telegram's native chrome. Keep it invisible
+   and transparent so it never overlaps native controls. */
+html[data-tg="mini-app"] .ui-topbar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
+html[data-tg="mini-app"] .ui-topbar-title {
+  display: none;
+}
+
+html[data-tg="mini-app"] .ui-topbar,
 html[data-tg="mini-app"][data-tg-fullscreen="true"] .ui-topbar {
   display: none;
 }
@@ -57,7 +63,8 @@ html[data-tg] .app-main {
   padding-bottom: calc(96px + var(--tk-footer-offset));
 }
 
-html[data-tg="mini-app"][data-tg-fullscreen="true"] .app-main {
+/* Mini App: our topbar is hidden; rely on Telegram safe/content insets. */
+html[data-tg="mini-app"] .app-main {
   padding-top: calc(var(--tk-header-offset) + 16px);
 }
 

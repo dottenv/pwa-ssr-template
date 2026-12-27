@@ -173,9 +173,17 @@
     var contentBottom = inset(content.bottom, TG_VARS.contentBottom);
     var contentLeft = inset(content.left, TG_VARS.contentLeft);
 
-    if (webApp.isFullscreen && !contentTop) {
-      // Some clients do not report the native header. Keep room for it.
-      contentTop = safeTop + 56;
+    if (!contentTop) {
+      if (webApp.isFullscreen) {
+        // Some clients do not report the native header. Keep room for it.
+        contentTop = safeTop + 56;
+      } else if (webApp) {
+        // Mobile Telegram shows a native header over the mini app even in
+        // normal mode. Desktop clients have their own window chrome.
+        var platform = (webApp.platform || '').toLowerCase();
+        var desktop = platform === 'tdesktop' || platform === 'macos' || platform === 'web' || platform === 'weba' || platform === 'webk';
+        if (!desktop) contentTop = Math.max(contentTop, safeTop + 56);
+      }
     }
 
     setVars({
@@ -387,7 +395,9 @@
         previewMode = webApp.isFullscreen ? 'fullscreen' : 'normal';
         applyWindowMode();
       }
+      applyTheme();
       applyInsets();
+      syncBackButton();
     });
     bind('fullscreenFailed', applyInsets);
     bind('viewportChanged', applyInsets);

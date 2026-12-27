@@ -89,32 +89,23 @@
     }
   } catch (e) {}
 
+  // Service Worker disabled: unregister any existing registrations and clear caches.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
-      const strategy = (document.body && document.body.dataset.pwaCacheStrategy) || 'network_first';
       try {
-        const reg = await navigator.serviceWorker.register('/sw.js?strategy=' + encodeURIComponent(strategy), { updateViaCache: 'none' });
-        reg.addEventListener('updatefound', () => {
-          const worker = reg.installing;
-          if (!worker) return;
-          worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-              showUpdate('Доступно обновление приложения');
-            }
-          });
-        });
-        if (reg.waiting && navigator.serviceWorker.controller) {
-          showUpdate('Доступно обновление приложения');
-        }
-        reg.update().catch(() => {});
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((reg) => reg.unregister().catch(() => {})));
       } catch (e) {
         // ignore
       }
-      checkVersion();
-      setInterval(checkVersion, 30000);
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) checkVersion();
-      });
+      try {
+        if (window.caches) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        }
+      } catch (e) {
+        // ignore
+      }
     });
   }
 })();
