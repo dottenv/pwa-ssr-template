@@ -323,6 +323,50 @@
     }, 100);
   }
 
+  // ---------------------------------------------------------------- back button
+
+  function syncBackButton() {
+    if (!webApp || !webApp.BackButton) return;
+    try {
+      var hasOpenSheet = !!doc.querySelector('dialog.sheet[open]');
+      if (hasOpenSheet) {
+        // Panel open: native back closes the panel.
+        webApp.BackButton.offClick && webApp.BackButton.offClick(onBackClick);
+        webApp.BackButton.onClick(onBackClick);
+        webApp.BackButton.show();
+      } else {
+        // Screen page: native back closes the app.
+        webApp.BackButton.offClick && webApp.BackButton.offClick(onBackClick);
+        webApp.BackButton.onClick(onBackClick);
+        webApp.BackButton.show();
+      }
+    } catch (e) {}
+  }
+
+  function onBackClick() {
+    try {
+      var openSheets = Array.prototype.slice.call(doc.querySelectorAll('dialog.sheet[open]'));
+      if (openSheets.length) {
+        var last = openSheets[openSheets.length - 1];
+        var name = (last.id || '').replace(/^sheet-/, '');
+        if (name && window.uiClosePanel) window.uiClosePanel(name);
+        else if (typeof last.close === 'function') last.close();
+        return;
+      }
+      if (webApp && webApp.close) webApp.close();
+    } catch (e) {}
+  }
+
+  function initBackButton() {
+    if (!webApp || !webApp.BackButton) return;
+    try {
+      webApp.BackButton.onClick(onBackClick);
+      root.setAttribute('data-tg-backbutton', 'native');
+    } catch (e) {}
+    syncBackButton();
+    doc.addEventListener('ui:sheet-change', syncBackButton);
+  }
+
   // ---------------------------------------------------------------- start
 
   function start() {
@@ -348,6 +392,8 @@
     bind('fullscreenFailed', applyInsets);
     bind('viewportChanged', applyInsets);
     bind('activated', applyTheme);
+
+    initBackButton();
 
     try {
       webApp.ready();

@@ -3,7 +3,7 @@
     <div>
       <header class="flex items-center gap-2">
         {% if close == "button" or close == "both" %}
-          {{ ui.backbutton(label="Закрыть", onclick="window.uiClosePanel('" ~ name ~ "')") }}
+          {{ ui.backbutton(label="Назад", onclick="window.uiClosePanel('" ~ name ~ "')") }}
         {% endif %}
         <h2 id="sheet-{{ name }}-title">{{ title }}</h2>
       </header>

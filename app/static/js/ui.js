@@ -13,6 +13,7 @@
     var open = !!document.querySelector('dialog.sheet[open]');
     document.documentElement.classList.toggle('sheet-open', open);
     if (document.body) document.body.classList.toggle('sheet-open', open);
+    document.dispatchEvent(new CustomEvent('ui:sheet-change', { detail: { open: open } }));
   }
 
   function openSheet(dialog) {

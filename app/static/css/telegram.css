@@ -35,6 +35,11 @@ html[data-tg="mini-app"] .ui-topbar-actions {
   display: none;
 }
 
+/* Back button is provided natively by Telegram; hide custom ui.backbutton. */
+html[data-tg="mini-app"][data-tg-backbutton="native"] .ui-backbutton {
+  display: none;
+}
+
 /* Fullscreen: Telegram draws its own close/menu controls. Our header steps
    down below them; when the native header is present it is hidden. */
 html[data-tg-fullscreen="true"] .ui-topbar {
