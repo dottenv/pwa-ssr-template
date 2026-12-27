@@ -13,7 +13,10 @@
 2. **Акцент.** `accent_text_color` (или `button_color`) попадает в `--primary`, `--accent`, `--ring` и `--tg-accent`.
 3. **Смена темы без перезагрузки.** Слушаются `themeChanged`, `activated`, `fullscreenChanged`, `viewportChanged`. При событии стили обновляются сразу.
 4. **Safe area.** `safeAreaInset` и `contentSafeAreaInset` (Bot API 8.0+) читаются из API и из CSS-переменных Telegram. Свои значения скрипт пишет в `--tgx-*` и не трогает переменные `--tg-*` самого Telegram. Файл `app/static/css/telegram.css` сдвигает `.ui-topbar`, `.app-main`, `.ui-dock` и `.app-preloader` на `max(content, safe)`, поэтому нативные шапка и низ Telegram не перекрывают интерфейс. В Mini App из шапки убираются логотип, уведомления и профиль, остаётся только название экрана. В полноэкранном режиме своя шапка скрывается: Telegram рисует свои кнопки «Закрыть» и «⋯». Тёмная тема Telegram включает класс `dark` на `<html>` и `<body>`, поэтому палитра движка переключается сразу, в том числе по событию `themeChanged`. Если клиент ничего не сообщил, берётся `env(safe-area-inset-*)`; в полноэкранном режиме без данных резервируется 56 px под шапку.
-5. **Сессия.** После загрузки страницы `initData` уходит на `POST /api/telegram/session`. Сервер проверяет подпись и кладёт пользователя в Flask-сессию.
+5. **Сессия.** После загрузки страницы `initData` уходит на `POST /api/telegram/session`. Сервер проверяет подпись и кладёт пользователя в Flask-сессию. Если `initData` появится позже (после загрузки `WebApp`), отправка повторяется автоматически.
+6. **Вибро-отклик.** В браузере используется Vibration API (`navigator.vibrate`); в Telegram — API Haptic Feedback (`Telegram.HapticFeedback`: `selectionChanged`, `impactOccurred`, `notificationOccurred`). Выбор происходит автоматически по окружению и уважает переключатели движка (`haptics_enabled`, `haptics_nav`, `haptics_btn`, `haptics_success`, `haptics_error`).
+
+`telegram.js` опрашивает `window.Telegram.WebApp` без ограничения по времени, поэтому панель в настройках корректно показывает «Telegram API: да», даже если API подтянулся позже.
 
 Проверить данные на клиенте: `window.TelegramKit` (`isMiniApp`, `webApp`, `applyTheme()`, `applyInsets()`).
 Пользователь из сессии доступен в шаблоне как `window.__TG_SESSION__` и в Python как `session["telegram"]`.

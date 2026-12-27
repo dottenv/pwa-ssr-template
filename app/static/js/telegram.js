@@ -1,15 +1,19 @@
 /*
  * Telegram Mini App bridge.
- * Syncs theme, accent color and safe areas with Telegram.
- * Sends initData to the server and stores the Telegram user in the session.
+ * Syncs theme, accent color and safe areas with Telegram, sends initData
+ * to the server (session) and reacts to fullscreen changes.
+ *
+ * The bridge is loaded from the base template, so every template
+ * (including the theme templates from lib/) gets the support.
  * No dependencies.
  */
 (function () {
   'use strict';
 
-  var webApp = (window.Telegram && window.Telegram.WebApp) || null;
   var root = document.documentElement;
-  var miniApp = !!(webApp && webApp.initData);
+  var doc = document;
+
+  // ---------------------------------------------------------------- helpers
 
   function num(value) {
     var n = Number(value);
@@ -29,6 +33,46 @@
       setVar(name, vars[name]);
     });
   }
+
+  function cssPx(name) {
+    var value = parseFloat(getComputedStyle(root).getPropertyValue(name));
+    return isFinite(value) && value > 0 ? value : 0;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  // ---------------------------------------------------------------- state
+
+  var webApp = null;
+  var miniApp = false;
+  var started = false;
+  var previewMode = null;
+  var sessionPromise = null;
+  var sessionTimer = null;
+
+  // Telegram may inject the API at any moment (often after our script).
+  // Never give up: the settings panel must report "Telegram API: да".
+  function getWebApp() {
+    try {
+      var tg = window.Telegram;
+      if (tg && tg.WebApp) return tg.WebApp;
+      // Some builds expose the API directly on window.Telegram.
+      if (tg && tg.initData !== undefined) return tg;
+    } catch (e) {}
+    return null;
+  }
+
+  function detectWebApp() {
+    webApp = getWebApp();
+    if (webApp) miniApp = !!webApp.initData;
+    return !!webApp;
+  }
+
+  // ---------------------------------------------------------------- theme
 
   // Telegram palette -> CSS variables of the engine theme.
   function applyTheme() {
@@ -83,24 +127,24 @@
     root.setAttribute('data-tg-theme', dark ? 'dark' : 'light');
     root.style.colorScheme = dark ? 'dark' : 'light';
     root.style.setProperty('--tg-color-scheme', dark ? 'dark' : 'light');
-    if (document.body) {
-      document.body.classList.toggle('dark', dark);
-      document.body.dataset.theme = dark ? 'dark' : 'light';
+    if (doc.body) {
+      doc.body.classList.toggle('dark', dark);
+      doc.body.dataset.theme = dark ? 'dark' : 'light';
     }
 
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && (p.header_bg_color || p.bg_color)) meta.setAttribute('content', p.header_bg_color || p.bg_color);
+    var meta = doc.querySelector('meta[name="theme-color"]');
+    if (meta && (p.header_bg_color || bg)) meta.setAttribute('content', p.header_bg_color || bg);
 
     // Native Telegram chrome follows the theme too.
     try {
       if (webApp.setHeaderColor) webApp.setHeaderColor(p.header_bg_color || bg);
       if (webApp.setBackgroundColor) webApp.setBackgroundColor(bg);
-      if (webApp.setBottomBarColor) webApp.setBottomBarColor(p.bottom_bar_bg_color || p.secondary_bg_color || bg);
+      if (webApp.setBottomBarColor) webApp.setBottomBarColor(p.bottom_bar_bg_color || card || bg);
     } catch (e) {}
   }
 
-  // Telegram sets its own CSS variables. Read them, so a missing API field
-  // does not erase a value the client already reported.
+  // ---------------------------------------------------------------- insets
+
   var TG_VARS = {
     safeTop: '--tg-safe-area-inset-top',
     safeRight: '--tg-safe-area-inset-right',
@@ -112,17 +156,10 @@
     contentLeft: '--tg-content-safe-area-inset-left'
   };
 
-  function cssPx(name) {
-    var value = parseFloat(getComputedStyle(root).getPropertyValue(name));
-    return isFinite(value) && value > 0 ? value : 0;
-  }
-
   function inset(apiValue, cssName) {
     return Math.max(num(apiValue), cssPx(cssName));
   }
 
-  // Safe areas: device insets and Telegram UI insets (Bot API 8.0+).
-  // Values go to own variables (--tgx-*), so Telegram's variables stay intact.
   function applyInsets() {
     if (!webApp) return;
     var safe = webApp.safeAreaInset || {};
@@ -158,17 +195,10 @@
     renderStatus();
   }
 
-  var previewMode = null;
+  // ---------------------------------------------------------------- window mode
+
   try { previewMode = localStorage.getItem('tg_window_mode'); } catch (e) {}
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-    });
-  }
-
-  // Test switch from the engine settings panel. Telegram API changes the real
-  // window; --tg-preview keeps the layout in sync even outside Telegram.
   function applyWindowMode() {
     if (previewMode === 'fullscreen' || previewMode === 'normal') {
       root.setAttribute('data-tg-preview', previewMode);
@@ -178,10 +208,12 @@
     renderStatus();
   }
 
+  // ---------------------------------------------------------------- status
+
   function renderStatus() {
-    var el = document.getElementById('tg-debug-status');
+    var el = doc.getElementById('tg-debug-status');
     if (!el) return;
-    var mainPadding = document.querySelector('.app-main');
+    var mainPadding = doc.querySelector('.app-main');
     var insets = mainPadding ? getComputedStyle(mainPadding).paddingTop : '—';
     var rows = [
       ['Telegram API', webApp ? 'да' : 'нет'],
@@ -195,7 +227,7 @@
       return '<dt class="text-muted-foreground">' + escapeHtml(row[0]) + '</dt>' +
              '<dd class="font-medium">' + escapeHtml(row[1]) + '</dd>';
     }).join('');
-    document.querySelectorAll('[data-tg-window]').forEach(function (btn) {
+    doc.querySelectorAll('[data-tg-window]').forEach(function (btn) {
       var active = (btn.getAttribute('data-tg-window') || 'auto') === (previewMode || 'auto');
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.setAttribute('data-variant', active ? 'primary' : 'outline');
@@ -217,21 +249,15 @@
     applyWindowMode();
   }
 
-  document.addEventListener('click', function (event) {
+  doc.addEventListener('click', function (event) {
     var btn = event.target && event.target.closest ? event.target.closest('[data-tg-window]') : null;
     if (!btn) return;
     event.preventDefault();
     setWindowMode(btn.getAttribute('data-tg-window'));
   });
-  document.addEventListener('htmx:afterSettle', renderStatus);
+  doc.addEventListener('htmx:afterSettle', renderStatus);
 
-  function onReady(callback) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', callback, { once: true });
-    } else {
-      callback();
-    }
-  }
+  // ---------------------------------------------------------------- events
 
   function bind(event, handler) {
     try {
@@ -239,11 +265,14 @@
     } catch (e) {}
   }
 
-  // Send initData to the server once per page load. The server validates it
-  // and puts the user into the Flask session.
-  var sessionPromise = null;
+  // ---------------------------------------------------------------- session
+
+  function hasInitData() {
+    return !!(webApp && webApp.initData);
+  }
+
   function syncSession() {
-    if (!miniApp) return Promise.resolve(null);
+    if (!hasInitData()) return Promise.resolve(null);
     if (sessionPromise) return sessionPromise;
     var token = window.__CSRF_TOKEN__ || '';
     sessionPromise = fetch('/api/telegram/session', {
@@ -259,7 +288,7 @@
       .then(function (data) {
         if (data && data.ok) {
           window.__TG_USER__ = data.user;
-          document.dispatchEvent(new CustomEvent('telegram:session', { detail: data.user }));
+          doc.dispatchEvent(new CustomEvent('telegram:session', { detail: data.user }));
         } else {
           sessionPromise = null;
         }
@@ -271,6 +300,30 @@
       });
     return sessionPromise;
   }
+
+  // initData may appear after the WebApp object. Send it as soon as it exists.
+  function ensureSession() {
+    if (hasInitData()) {
+      syncSession();
+      return;
+    }
+    if (sessionTimer) return;
+    var tries = 0;
+    sessionTimer = setInterval(function () {
+      if (hasInitData()) {
+        clearInterval(sessionTimer);
+        sessionTimer = null;
+        syncSession();
+        return;
+      }
+      if (++tries >= 100) {
+        clearInterval(sessionTimer);
+        sessionTimer = null;
+      }
+    }, 100);
+  }
+
+  // ---------------------------------------------------------------- start
 
   function start() {
     if (!webApp) return;
@@ -290,7 +343,6 @@
         previewMode = webApp.isFullscreen ? 'fullscreen' : 'normal';
         applyWindowMode();
       }
-      applyTheme();
       applyInsets();
     });
     bind('fullscreenFailed', applyInsets);
@@ -310,9 +362,38 @@
       }, delay);
     });
 
-    syncSession();
+    ensureSession();
   }
 
+  function onReady(callback) {
+    if (doc.readyState === 'loading') {
+      doc.addEventListener('DOMContentLoaded', callback, { once: true });
+    } else {
+      callback();
+    }
+  }
+
+  // Telegram may inject its script after ours: poll, do not give up.
+  function watchWebApp() {
+    if (detectWebApp()) {
+      if (!started) {
+        started = true;
+        window.TelegramKit.webApp = webApp;
+        start();
+      }
+      return;
+    }
+    setTimeout(watchWebApp, 100);
+  }
+
+  function init() {
+    applyWindowMode();
+    watchWebApp();
+  }
+
+  onReady(init);
+
+  // Telegram Kit: the client-side check API (see docs/telegram.md).
   window.TelegramKit = {
     get isMiniApp() { return miniApp; },
     get isFullscreen() { return !!(webApp && webApp.isFullscreen); },
@@ -334,25 +415,4 @@
     setWindowMode: setWindowMode,
     get windowMode() { return previewMode || 'auto'; }
   };
-
-  // Telegram may inject its script after ours. Wait for the API for a moment.
-  var started = false;
-  function waitForTelegram(attempt) {
-    webApp = (window.Telegram && window.Telegram.WebApp) || null;
-    if (webApp) {
-      miniApp = !!webApp.initData;
-      window.TelegramKit.webApp = webApp;
-      if (!started) {
-        started = true;
-        start();
-      }
-      return;
-    }
-    if (attempt < 30) setTimeout(function () { waitForTelegram(attempt + 1); }, 100);
-  }
-
-  onReady(function () {
-    applyWindowMode();
-    waitForTelegram(0);
-  });
 })();

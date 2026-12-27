@@ -306,6 +306,17 @@
       if (!s.haptics_enabled) return;
       var key = 'haptics_' + type;
       if (Object.prototype.hasOwnProperty.call(s, key) && !s[key]) return;
+      // Inside Telegram the Haptic Feedback API is the engine; in a browser
+      // the Vibration API (navigator.vibrate) is used.
+      var tg = (window.Telegram && window.Telegram.HapticFeedback) || null;
+      if (tg) {
+        var map = { nav: 'selectionChanged', btn: 'impactOccurred', success: 'notificationOccurred', error: 'impactOccurred' };
+        var method = map[type] || 'impactOccurred';
+        if (typeof tg[method] === 'function') {
+          tg[method]();
+          return;
+        }
+      }
       if (!navigator.vibrate) return;
       var patterns = { nav: 8, btn: 10, success: [10, 30, 10], error: [20, 40, 20] };
       navigator.vibrate(patterns[type] || 10);
