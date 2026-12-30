@@ -26,7 +26,7 @@
 ```bash
 pip install -r requirements.txt
 npm install               # зависимости JS (Tailwind, vendor)
-npm run build             # Tailwind + vendor
+npm run build             # Tailwind + vendor + статика темы
 python -m flask --app wsgi db upgrade   # миграции БД
 ```
 

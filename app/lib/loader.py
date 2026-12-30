@@ -3,8 +3,6 @@ import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader
-
 THEMES_DIR = Path(__file__).parent / "themes"
 THEMES_STATIC_DIR = Path(__file__).parent.parent / "static" / "themes"
 DEFAULT_THEME = "basecoatui"
@@ -134,8 +132,10 @@ def compile_styles(out_root: Path | None = None, force: bool = False) -> dict:
     return report
 
 
-def activate_theme(env: Environment):
+def activate_theme(env):
     """Подключает тему (единственную — DEFAULT_THEME): Jinja loader, макросы ui.*, список статики темы."""
+    from jinja2 import ChoiceLoader, FileSystemLoader
+
     theme_name = DEFAULT_THEME
     theme_dir = theme_path(theme_name)
     themes_root = str(THEMES_DIR)

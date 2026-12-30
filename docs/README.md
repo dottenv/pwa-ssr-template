@@ -14,7 +14,7 @@
 ## Быстрый старт
 
 ```bash
-npm run build                  # Tailwind CSS + vendor
+npm run build                  # Tailwind CSS + vendor + статика темы
 python -m flask --app wsgi db upgrade   # применить миграции БД (папка migrations/)
 python -m unittest tests.test_app -v
 PORT=5000 python run.py
