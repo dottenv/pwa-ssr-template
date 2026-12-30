@@ -14,30 +14,13 @@
 ## Быстрый старт
 
 ```bash
-npm run build                  # Tailwind CSS + vendor + fwae styles compile
-python -m app.cli db upgrade   # применить миграции БД (папка migrations/)
+npm run build                  # Tailwind CSS + vendor
+python -m flask --app wsgi db upgrade   # применить миграции БД (папка migrations/)
 python -m unittest tests.test_app -v
 PORT=5000 python run.py
 ```
 
-## CLI (FWAE)
-
-Команда `fwae` (Flask-Web-App-Active-Engine). После `pip install -e .` доступна напрямую, без установки — `python -m app.cli`.
-
-```bash
-fwae new screen favorites --label "Избранное" --icon star   # экран + метаданные dock
-fwae new screen hidden --no-dock                            # экран без пункта в dock
-fwae new panel filters/list --label "Фильтры"               # панель + заголовок
-fwae new component rating                                   # макрос ui.rating в теме basecoatui
-fwae routes                                                 # экраны/панели с метаданными
-fwae styles compile                                         # статика тем -> app/static/themes/<theme>/
-fwae styles watch                                           # пересобирать статику тем при изменении
-fwae db migrate -m "add field"                              # миграция по моделям
-fwae db upgrade                                             # применить миграции
-fwae db current                                             # текущая версия БД
-```
-
-Для разработки: `npm run dev` (Tailwind и темы в режиме наблюдения). Сервер запускается отдельно.
+Для разработки: `npm run dev` (Tailwind в режиме наблюдения). Сервер запускается отдельно.
 
 Страница-галерея всех `ui.*` макросов: `/__dev__/components` (только при `debug_mode=true`).
 
@@ -45,10 +28,10 @@ fwae db current                                             # текущая в�
 
 ## Темы
 
-В шаблоне одна тема: `basecoatui` (компоненты на классах Basecoat UI). Тема — папка `app/lib/themes/basecoatui/`: `theme.json`, `components/*.html`, `css/theme.css`, `static/**`. После правки файлов темы выполните `fwae styles compile` (или `npm run build`). Не меняйте скопию в `app/static/themes/*` напрямую.
+В шаблоне одна тема: `basecoatui` (компоненты на классах Basecoat UI). Тема — папка `app/lib/themes/basecoatui/`: `theme.json`, `components/*.html`, `css/theme.css`, `static/**`. Статика темы собирается в `app/static/themes/basecoatui/`; не меняйте скопию напрямую.
 
 ## Модель
 
-- Тема: единственная — `basecoatui`, лежит в `app/lib/themes/basecoatui/` (компоненты + `css/theme.css` + `static/`). `fwae styles compile` раскладывает статику в `app/static/themes/basecoatui/`. `body` получает `data-theme="light"`.
+- Тема: единственная — `basecoatui`, лежит в `app/lib/themes/basecoatui/` (компоненты + `css/theme.css` + `static/`). Копия лежит в `app/static/themes/basecoatui/`. `body` получает `data-theme="light"`.
 - Пользовательские кастомы: только `app/static/css/custom.css`.
 - Секреты/деплой: `.env` (`.env.example`). Динамика движка: `instance/engine_settings.json`.

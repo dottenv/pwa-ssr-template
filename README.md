@@ -8,7 +8,7 @@
 - **App Shell** (`base.html`): head, topbar, sidebar/dock, pull-to-refresh, preloader, панели (sheet), FAB, toast, update prompt.
 - **Экраны/панели** — HTML-фрагменты в `app/templates/screens/` и `app/templates/panels/`; авто-discovery, мета в первой строке (`{# ui: {...} #}`). Маршруты `/`, `/screens/<name>`, `/panels/<path:name>`.
 - **HTMX**: полная страница без заголовка `HX-Request`; фрагмент с `HX-Request: true`; `HX-History-Restore-Request` всегда получает полную страницу. HTML отдаётся с `Cache-Control: no-store`.
-- **UI-компоненты** — макросы `ui.*` из `app/lib/themes/basecoatui/components/*.html` (Basecoat UI). Новый макрос: `fwae new component <name>`.
+- **UI-компоненты** — макросы `ui.*` из `app/lib/themes/basecoatui/components/*.html` (Basecoat UI). Новый макрос: положить файл в `components/` темы.
 - **Тема одна**: `basecoatui` (единственная). Никакого переключения тем.
 - **Настройки движка** (runtime, без перезапуска): `instance/engine_settings.json` — `prefetch_enabled`, `debug_mode`, `login_required`, `motion_enabled`, `page_transition`, `reveal_enabled`, PWA-параметры, haptics, PTR, панели/сайдбар.
 - **Авторизация**: `/auth/login`, `/auth/register`, `/auth/logout` (CSRF обязателен), сессия Flask; `login_required=true` — редирект на вход (для HTMX — `401` + `HX-Redirect`).
@@ -25,10 +25,9 @@
 
 ```bash
 pip install -r requirements.txt
-pip install -e .          # для CLI `fwae`
 npm install               # зависимости JS (Tailwind, vendor)
-npm run build             # Tailwind + vendor + fwae styles compile
-python -m app.cli db upgrade   # миграции БД
+npm run build             # Tailwind + vendor
+python -m flask --app wsgi db upgrade   # миграции БД
 ```
 
 ## Конфигурация
@@ -55,18 +54,6 @@ python bot.py          # бот: long polling (или `python -m bot`)
 
 Веб-приложение и бот работают независимо, но связаны общим `.env`.
 
-## CLI (FWAE)
-
-```bash
-fwae new screen <name> [--label] [--icon] [--dock/--no-dock]
-fwae new panel <name> [--label]
-fwae new component <name>
-fwae routes
-fwae styles compile [--force] [--theme <name>]
-fwae styles watch
-fwae db init|migrate|upgrade|downgrade|stamp|current|history|check
-```
-
 ## Тесты
 
 ```bash
@@ -80,7 +67,7 @@ python -m unittest discover -s tests -v
 ## Правила дизайна
 
 - Basecoat-first: компоненты сверяются с https://basecoatui.com/components.
-- Темы/компоненты: `app/lib/themes/basecoatui/` (источник); скопия в `app/static/themes/basecoatui/` — результат `fwae styles compile`, не редактировать напрямую.
+- Темы/компоненты: `app/lib/themes/basecoatui/` (источник); скопия в `app/static/themes/basecoatui/` — результат сборки тем, не редактировать напрямую.
 - Пользовательские кастомы: только `app/static/css/custom.css`.
 - Не хардкодить имена экранов/панелей — авто-discovery.
 - 8pt-сетка, touch-target ≥ 44px, доступность, reduced motion.

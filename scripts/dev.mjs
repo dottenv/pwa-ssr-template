@@ -2,7 +2,6 @@ import { spawn } from "node:child_process";
 
 const commands = [
   "tailwindcss -i ./app/static/src/app.css -o ./app/static/css/app.css --watch",
-  "python -m app.cli styles watch",
 ];
 
 const children = commands.map((command) =>

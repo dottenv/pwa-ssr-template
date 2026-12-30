@@ -1,11 +1,11 @@
 # Компоненты темы
 
 Компоненты — Jinja-макросы из `app/lib/themes/<theme>/components/<name>.html`.
-Подключение темы: `activate_theme(...)` в `app/lib/loader.py`.
+Подключение темы: `activate_theme(env)` в `app/lib/loader.py`.
 
 ## Темы
 
-Встроенная тема — `basecoatui` (Basecoat UI: `btn`, `card`, `input`, `tabs`, `sheet` и т.д.). Компоненты темы должны сохранять контракт для JS (id, data-атрибуты, классы вроде `ui-dock-item`, `ui-btn-label`). Стили темы: `app/lib/themes/<theme>/css/theme.css`; статика — `app/lib/themes/<theme>/static/**` (собирается в `app/static/themes/<theme>/` командой `fwae styles compile`).
+Встроенная тема — `basecoatui` (Basecoat UI: `btn`, `card`, `input`, `tabs`, `sheet` и т.д.). Компоненты темы должны сохранять контракт для JS (id, data-атрибуты, классы вроде `ui-dock-item`, `ui-btn-label`). Стили темы: `app/lib/themes/basecoatui/css/theme.css`; статика — `app/lib/themes/basecoatui/static/**` (скопируется в `app/static/themes/basecoatui/`).
 
 ## Базовые правила
 

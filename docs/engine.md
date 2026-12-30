@@ -9,7 +9,7 @@
 - `default_screen()` — первый экран (по имени)
 - `prefetch_paths()` — список путей для стартового префетча
 
-Маршруты `/screens/<path:name>` и `/panels/<path:name>` отдают только существующие файлы (включая вложенные папки). Несуществующий путь получает страницу 404. Чтобы добавить страницу/панель — достаточно положить html-файл в нужную папку или выполнить `fwae new screen admin/users` / `fwae new panel filters/list`.
+Маршруты `/screens/<path:name>` и `/panels/<path:name>` отдают только существующие файлы (включая вложенные папки). Несуществующий путь получает страницу 404. Чтобы добавить страницу/панель — достаточно положить html-файл в нужную папку.
 
 ### Метаданные шаблона
 
@@ -67,7 +67,7 @@
 - Страницы `/auth/login` и `/auth/register` — отдельные шаблоны `templates/auth/*` (без app shell), `/auth/logout` — POST.
 - Пользователи хранятся в БД (`app/models.py`, таблица `user`, пароли — хеши Werkzeug).
 - Сессия: `session["user"]` (логин) и `session["user_id"]`. CSRF-токен — `csrf_token()` в формах и заголовок `X-CSRF-Token` в API.
-- Настройка `login_required`: без сессии полная страница редиректится на `/auth/login?next=...`; HTMX-фрагмент получает `401` + `HX-Redirect`; панели — `401`.
+- Настройка `login_required`: без сессии полная страница редиректится на `/auth/login?next=...`; для HTMX-запросов (экраны и панели) возвращается `401` + заголовок `HX-Redirect`.
 
 ## Страницы ошибок
 
@@ -77,13 +77,12 @@
 ## Миграции БД
 
 - Схема меняется через Alembic (Flask-Migrate), папка `migrations/`.
-- Команды: `fwae db upgrade`, `fwae db migrate -m "..."`, `fwae db downgrade`, `fwae db current`, `fwae db history`, `fwae db stamp head`, `fwae db check`.
+- Команды (через Flask-Migrate): `python -m flask --app wsgi db upgrade`, `... db migrate -m "..."`, `... db downgrade`, `... db current`, `... db history`, `... db stamp head`, `... db check`.
 - `db.create_all()` вызывается только для тестов и БД в памяти (`TESTING` или `:memory:`). Обычная БД обновляется только миграциями.
 
 ## Режим разработки
 
-- `npm run dev` запускает Tailwind в режиме наблюдения и `fwae styles watch` (пересборка статики тем при изменении).
-- Сервер запускается отдельно (`FLASK_DEBUG=1 python run.py`); watcher шаблонов/тем в debug-режиме сам обновляет Jinja и версию.
+- `npm run dev` запускает Tailwind в режиме наблюдения. Сервер запускается отдельно (`FLASK_DEBUG=1 python run.py`); watcher шаблонов/тем в debug-режиме сам обновляет Jinja и версию.
 
 ## Галерея компонентов
 
@@ -106,11 +105,11 @@
 - `theme_assets` (Jinja) — список файлов `lib/themes/basecoatui/static/**`. `base.html` подключает из них `.css` и `.js`.
 - `body` получает `data-theme="light"` (`ui.body_open(data_theme="light", ...)`).
 
-## Сборка статики тем (`fwae styles compile`)
+## Сборка статики тем
 
 - Источник: `app/lib/themes/basecoatui/` — `css/theme.css`, `static/**` (вложенные папки сохраняются).
 - Результат: `app/static/themes/basecoatui/css/theme.css` и `app/static/themes/basecoatui/**`.
 - Пишутся только изменившиеся файлы (сравнение содержимого). Устаревшие файлы и папки удаляются.
 - Jinja-компоненты не копируются: `activate_theme()` подключает папку темы в loader и регистрирует `ui.*`.
 - Список тем — `discover_themes()` в `app/lib/loader.py`; тема по умолчанию — `DEFAULT_THEME`.
-- `npm run build` запускает Tailwind, копирование vendor и `fwae styles compile`. В debug-режиме watcher вызывает сборку сам при правке темы.
+- В debug-режиме watcher вызывает сборку сам при правке темы.

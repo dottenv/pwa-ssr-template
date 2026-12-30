@@ -53,7 +53,7 @@ Act as the orchestrator: split a request into independent subagent tasks when it
 
 1. **Split by disjoint file sets.** Each subagent gets an explicit list of files it may touch and a list of files it must not touch.
 2. **One dominant intent per subagent.** E.g. "PTR skeleton" vs "tabs + settings panel" vs "docs sync" are separate tasks.
-3. **Include the project rules in every subagent prompt:** Basecoat-first (https://basecoatui.com/components), docs must be updated for any new/changed macro/API (docs/components.md), design rules (docs/design-rules.md), 8pt grid, touch-target >= 44px, no hardcoded panel/screen names (auto-discovery), no edits to generated copies (app/static/themes/*) except explicit sync with `fwae styles compile` after source changes.
+3. **Include the project rules in every subagent prompt:** Basecoat-first (https://basecoatui.com/components), docs must be updated for any new/changed macro/API (docs/components.md), design rules (docs/design-rules.md), 8pt grid, touch-target >= 44px, no hardcoded panel/screen names (auto-discovery), no edits to generated copies (app/static/themes/*).
 4. **Orchestrator integrates:** after subagents finish, re-check cross-file consistency (template calls vs macro signatures, docs vs code), run tests (`python -m unittest discover -s tests`), and report remaining issues.
 5. **Never merge subagent results blindly.** Review each result against the request before accepting; return nonconforming work to the same agent for specific corrections.
-6. **Serial dependencies stay in the orchestrator** (or a single subagent): e.g. new macro must exist before templates that call it; theme source changes must be compiled to app/static/themes/<theme>/ with `fwae styles compile`.
+6. **Serial dependencies stay in the orchestrator** (or a single subagent): e.g. new macro must exist before templates that call it.

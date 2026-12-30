@@ -30,7 +30,7 @@ def create_app(test_config=None):
         directory=str(Path(app.root_path).parent / "migrations"),
         render_as_batch=True,
     )
-    # Схема в обычном режиме обновляется миграциями (fwae db upgrade).
+    # Схема в обычном режиме обновляется миграциями (Flask-Migrate, см. docs/engine.md).
     # create_all нужен только для тестов и временной БД в памяти.
     if app.config.get("TESTING") or ":memory:" in (app.config.get("SQLALCHEMY_DATABASE_URI") or ""):
         with app.app_context():
