@@ -2,10 +2,10 @@
 
 ## Разделение
 
-- **`.env` (секреты/деплой, не коммитить)** — `SECRET_KEY`, `DATABASE_URL`, `UI_THEME`, `UI_THEME_MODE`, `HOST`, `PORT`, `FLASK_DEBUG`. Загружается через `python-dotenv` (`app/config.py`). См. `.env.example`.
+- **`.env` (секреты/деплой, не коммитить)** — `SECRET_KEY`, `DATABASE_URL`, `HOST`, `PORT`, `FLASK_DEBUG`. Загружается через `python-dotenv` (`app/config.py`). См. `.env.example`.
 - **`instance/engine_settings.json` (динамика, меняется в рантайме)** — хранится через `EngineConfig`. Ключи `DEFAULTS` в `app/engine_config.py`:
   - `ui_editor_enabled`, `prefetch_enabled`, `debug_mode`, `login_required`
-  - `motion_enabled`, `page_transition` (`slide`/`fade`), `reveal_enabled`, `ui_theme`
+  - `motion_enabled`, `page_transition` (`slide`/`fade`), `reveal_enabled`
   - `pwa_cache_strategy`, `pwa_show_launch_icon`, `pwa_app_name`, `pwa_splash_mode` (`icon`/`image`), `pwa_splash_file`
   - `haptics_enabled`, `haptics_success`, `haptics_error`, `haptics_nav`, `haptics_btn`
   - `ptr_custom_enabled`, `ptr_disabled`

@@ -98,23 +98,19 @@
 
 ## Тема/цвета
 
-Темы: `basecoatui` (по умолчанию) и `slate` (пример тонкой темы). Тема — папка `app/lib/themes/<theme>/`: `theme.json`, `components/*.html`, `css/theme.css`, `static/**`. Список тем собирается автоматически (`discover_themes()`), выбор — `ui_theme` в `instance/engine_settings.json` (или `UI_THEME` в `.env`). `resolve_theme()` подставляет `DEFAULT_THEME`, если выбранной темы нет.
+Тема одна: `basecoatui`. Тема — папка `app/lib/themes/basecoatui/`: `theme.json`, `components/*.html`, `css/theme.css`, `static/**`. Список тем собирается автоматически (`discover_themes()`), но переключать тему больше нельзя: `ui_theme`/`UI_THEME` убраны из конфигов. Если компонента нет в теме, страница упадёт с `Undefined`; добавляйте компонент в тему.
 
-Тема может наследовать другую тему: `{"extends": "basecoatui"}` в `theme.json`. Тогда `components/**` и `css/theme.css` родительской темы используются как база, а файлы своей темы их перекрывают. Так `slate` задаёт палитру и один компонент, а остальные макросы `ui.*` берёт из `basecoatui`. Если компонента нет ни в теме, ни в базовой теме, страница упадёт с `Undefined`; добавляйте компонент в тему или в `DEFAULT_THEME`.
+Активация темы выполняется один раз при создании приложения (`activate_theme()`): подключает папку темы в Jinja-loader и регистрирует `ui.*` макросы.
 
-Смена темы:
-- `POST /api/engine/settings` проверяет имя темы, собирает её статику (`compile_theme`) и вызывает `app.apply_theme()`.
-- `apply_theme()` очищает кэш Jinja, подключает loader темы и заново регистрирует макросы `ui.*` (`activate_theme()`). Возвращает `theme_changed: true`; `ui.js` перезагружает страницу.
-- `before_request` сверяет `ui_theme` с темой процесса. Поэтому каждый воркер (gunicorn, uwsgi) включает новую тему сам, без рестарта.
 - CSS подключается с `?v=<app_version>`: после пересборки браузер берёт новый файл, а не копию из кеша.
-- `theme_assets` (Jinja) — список файлов `lib/themes/<theme>/static/**`. `base.html` подключает из них `.css` и `.js`.
-- `UI_THEME_MODE` прокидывается в `body` (`data-theme`); стили темы отдаются из `app/static/themes/<theme>/css/theme.css`.
+- `theme_assets` (Jinja) — список файлов `lib/themes/basecoatui/static/**`. `base.html` подключает из них `.css` и `.js`.
+- `body` получает `data-theme="light"` (`ui.body_open(data_theme="light", ...)`).
 
 ## Сборка статики тем (`fwae styles compile`)
 
-- Источник: `app/lib/themes/<theme>/` — `css/theme.css`, `static/**` (вложенные папки сохраняются).
-- Результат: `app/static/themes/<theme>/css/theme.css` и `app/static/themes/<theme>/**`.
-- Пишутся только изменившиеся файлы (сравнение содержимого). CSS темы с `extends` собирается как CSS базовой темы + свои правки. Устаревшие файлы и папки удалённых тем чистятся.
-- Jinja-компоненты не копируются: `activate_theme()` подключает папку выбранной темы в loader и регистрирует `ui.*`.
+- Источник: `app/lib/themes/basecoatui/` — `css/theme.css`, `static/**` (вложенные папки сохраняются).
+- Результат: `app/static/themes/basecoatui/css/theme.css` и `app/static/themes/basecoatui/**`.
+- Пишутся только изменившиеся файлы (сравнение содержимого). Устаревшие файлы и папки удаляются.
+- Jinja-компоненты не копируются: `activate_theme()` подключает папку темы в loader и регистрирует `ui.*`.
 - Список тем — `discover_themes()` в `app/lib/loader.py`; тема по умолчанию — `DEFAULT_THEME`.
 - `npm run build` запускает Tailwind, копирование vendor и `fwae styles compile`. В debug-режиме watcher вызывает сборку сам при правке темы.

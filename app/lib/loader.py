@@ -135,11 +135,7 @@ def compile_styles(out_root: Path | None = None, force: bool = False) -> dict:
 
 
 def activate_theme(env: Environment):
-    """Подключает тему (единственную — DEFAULT_THEME): Jinja loader, макросы ui.*, список статики темы.
-
-    Компоненты темы перекрывают одноимённые компоненты по умолчанию.
-    Отсутствующие в теме компоненты берутся из DEFAULT_THEME.
-    """
+    """Подключает тему (единственную — DEFAULT_THEME): Jinja loader, макросы ui.*, список статики темы."""
     theme_name = DEFAULT_THEME
     theme_dir = theme_path(theme_name)
     themes_root = str(THEMES_DIR)
@@ -149,7 +145,7 @@ def activate_theme(env: Environment):
     app = getattr(env.loader, "app", None)
     if app is not None:
         # Flask: env.loader — DispatchingJinjaLoader; он читает app.jinja_loader
-        # при каждом поиске шаблона, поэтому смена темы применяется сразу.
+        # при каждом поиске шаблона, поэтому подключение темы применяется сразу.
         templates_dir = Path(app.root_path) / "templates"
         app.jinja_loader = ChoiceLoader([FileSystemLoader(str(templates_dir)), *theme_loaders])
     elif hasattr(env.loader, "loaders"):
