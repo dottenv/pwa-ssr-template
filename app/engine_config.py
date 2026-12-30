@@ -1,14 +1,15 @@
 import json
 from pathlib import Path
 
-from .lib.loader import DEFAULT_THEME
-
 
 class EngineConfig:
     """Dynamic engine settings stored in instance/engine_settings.json.
 
     Only runtime-toggleable settings belong here.
     Secrets and deployment config stay in .env / app config.
+
+    The settings are cached in memory: they are read from disk once and
+    refreshed only after save() (or a new EngineConfig instance).
     """
 
     DEFAULTS = {
@@ -19,7 +20,6 @@ class EngineConfig:
         "motion_enabled": True,
         "page_transition": "slide",
         "reveal_enabled": True,
-        "ui_theme": DEFAULT_THEME,
         # PWA / UX
         "pwa_cache_strategy": "network_first",
         "pwa_app_name": "Приложение",
@@ -31,7 +31,6 @@ class EngineConfig:
         "haptics_nav": True,
         "haptics_btn": True,
         "pwa_show_launch_icon": True,
-        "ptr_disabled": True,
         "ptr_custom_enabled": False,
         # Desktop / PC variants
         "sidebar_variant": "expanded",
@@ -44,8 +43,11 @@ class EngineConfig:
 
     def __init__(self, instance_path: str):
         self.path = Path(instance_path) / "engine_settings.json"
+        self._cache = None
 
     def load(self) -> dict:
+        if self._cache is not None:
+            return self._cache
         data = self.DEFAULTS.copy()
         if self.path.exists():
             try:
@@ -57,17 +59,19 @@ class EngineConfig:
                         data[key] = stored[key]
             except Exception:
                 pass
+        self._cache = data
         return data
 
     def save(self, data: dict):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with open(self.path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+        self._cache = data
 
-    def get(self, key: str):
+    def get(self, key):
         return self.load().get(key, self.DEFAULTS.get(key))
 
-    def set(self, key: str, value):
+    def set(self, key, value):
         data = self.load()
         data[key] = value
         self.save(data)

@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 
-from .lib.loader import compile_styles, resolve_theme
+from .lib.loader import compile_styles, activate_theme
 
 
 WATCH_EXTENSIONS = {".html", ".json", ".yml", ".yaml", ".css", ".js"}
@@ -64,19 +64,16 @@ def maybe_start_template_watcher(app):
     ]
 
     def on_reload():
-        try:
-            cfg = app.engine_config.load()
-        except Exception:
-            cfg = {}
-        theme = resolve_theme(cfg.get("ui_theme") or app.config.get("UI_THEME"))
         # Синхронизируем статику тем в static/themes/<theme>/ (только изменившееся).
         try:
             compile_styles()
         except Exception:
             pass
         # Перерегистрируем ui.* макросы, чтобы изменение компонента применялось сразу.
-        from .lib.loader import activate_theme
-        activate_theme(app.jinja_env, theme)
+        try:
+            activate_theme(app.jinja_env)
+        except Exception:
+            pass
 
     def should_run():
         try:

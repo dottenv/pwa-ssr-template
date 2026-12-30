@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import subprocess
 import sys
@@ -31,16 +30,6 @@ def _slug(name: str) -> str:
 
 def _title(name: str) -> str:
     return name.replace("-", " ").replace("_", " ").strip().capitalize()
-
-
-def _active_theme() -> str:
-    try:
-        data = json.loads((ROOT / "instance" / "engine_settings.json").read_text(encoding="utf-8"))
-        if data.get("ui_theme"):
-            return data["ui_theme"]
-    except Exception:
-        pass
-    return os.environ.get("UI_THEME") or DEFAULT_THEME
 
 
 def _meta_line(meta: dict) -> str:
@@ -108,10 +97,9 @@ def new_panel(name, label):
 
 @new.command("component")
 @click.argument("name")
-@click.option("--theme", "theme_name", default=None, help="Тема (по умолчанию активная).")
-def new_component(name, theme_name):
+def new_component(name):
     """Новый макрос ui.<name> в теме (регистрируется автоматически)."""
-    theme = theme_name or _active_theme()
+    theme = DEFAULT_THEME
     components_dir = theme_path(theme) / "components"
     if not components_dir.is_dir():
         raise click.ClickException(f"Тема не найдена: {theme}")

@@ -8,7 +8,6 @@ from ..engine import default_screen, discover_screens, discover_panels, prefetch
 from ..lib.loader import (
     DEFAULT_THEME,
     discover_themes,
-    resolve_theme,
 )
 
 bp = Blueprint("main", __name__)
@@ -77,11 +76,10 @@ def render_screen(template, **ctx):
         return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
 
     prefetch = prefetch_paths(current_app) if cfg.get("prefetch_enabled", True) else []
-    active_theme = resolve_theme(cfg.get("ui_theme") or current_app.config.get("UI_THEME") or DEFAULT_THEME)
+    active_theme = DEFAULT_THEME
     ctx.setdefault("prefetch_paths", prefetch)
     ctx.setdefault("debug_mode", cfg.get("debug_mode", False))
     ctx.setdefault("active_theme", active_theme)
-    ctx.setdefault("active_theme_mode", current_app.config.get("UI_THEME_MODE", "light"))
     ctx.setdefault("screen_name", screen_name)
     ctx.setdefault("dock_items", _dock_items(screen_name))
     ctx.setdefault("panel_items", panel_items())
@@ -118,16 +116,19 @@ def screen(name):
 def panel(name):
     cfg = current_app.engine_config.load()
     if cfg.get("login_required") and not _is_authenticated():
+        # Как и для экранов: HTMX-фрагмент получает 401 + HX-Redirect.
+        if is_htmx() and not request.headers.get("HX-History-Restore-Request"):
+            resp = current_app.make_response(("Unauthorized", 401))
+            resp.headers["HX-Redirect"] = url_for("auth.login")
+            return resp
         return ("Unauthorized", 401)
     if not _template_exists("panels", name):
         abort(404)
-    active_theme = resolve_theme(cfg.get("ui_theme") or current_app.config.get("UI_THEME") or DEFAULT_THEME)
     return render_template(
         f"panels/{name}.html",
         engine_settings=cfg,
         available_themes=discover_themes(),
-        active_theme=active_theme,
-        active_theme_mode=current_app.config.get("UI_THEME_MODE", "light"),
+        active_theme=DEFAULT_THEME,
     )
 
 @bp.get("/sw.js")
@@ -195,12 +196,10 @@ def dev_components():
     cfg = current_app.engine_config.load()
     if not cfg.get("debug_mode", False):
         abort(404)
-    active_theme = resolve_theme(cfg.get("ui_theme") or current_app.config.get("UI_THEME") or DEFAULT_THEME)
     return render_template(
         "dev/components.html",
         engine_settings=cfg,
-        active_theme=active_theme,
-        active_theme_mode=current_app.config.get("UI_THEME_MODE", "light"),
+        active_theme=DEFAULT_THEME,
     )
 
 
@@ -215,8 +214,6 @@ def save_engine_settings():
         return jsonify({"ok": False, "error": "Сессия устарела. Обновите страницу."}), 403
     ec = current_app.engine_config
     cfg = ec.load()
-    old_theme = resolve_theme(cfg.get("ui_theme") or DEFAULT_THEME)
-    valid_themes = {t["value"] for t in discover_themes()}
     payload = request.get_json(silent=True) or request.form.to_dict()
     for key, default in ec.DEFAULTS.items():
         if key not in payload:
@@ -231,14 +228,7 @@ def save_engine_settings():
                 continue
         elif isinstance(default, str):
             val = str(val)
-            if key == "ui_theme" and val not in valid_themes:
-                return jsonify({"ok": False, "error": "Тема не найдена"}), 400
         cfg[key] = val
     ec.save(cfg)
-    new_theme = resolve_theme(cfg.get("ui_theme") or DEFAULT_THEME)
-    theme_changed = new_theme != old_theme
-    if theme_changed:
-        # Меняет тему во всех воркерах при следующем запросе (см. app/__init__.py).
-        current_app.apply_theme(new_theme)
-    return jsonify({"ok": True, "settings": cfg, "theme_changed": theme_changed})
+    return jsonify({"ok": True, "settings": cfg})
 

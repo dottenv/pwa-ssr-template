@@ -42,19 +42,6 @@ def is_theme(name: str | None) -> bool:
     )
 
 
-def theme_extends(name: str) -> str | None:
-    """Тема-родитель из theme.json ("extends"), если она существует."""
-    base = theme_meta(name).get("extends")
-    if isinstance(base, str) and base and base != name and is_theme(base):
-        return base
-    return None
-
-
-def resolve_theme(name: str | None) -> str:
-    """Имя существующей темы; неизвестное/пустое значение -> DEFAULT_THEME."""
-    return name if is_theme(name) else DEFAULT_THEME
-
-
 def discover_themes() -> list[dict]:
     """Темы из app/lib/themes/<name>/ для списка в настройках."""
     items = []
@@ -81,27 +68,16 @@ def _static_files(theme_name: str) -> dict[str, Path]:
 
 
 def theme_static_files(theme_name: str) -> dict[str, Path]:
-    """Статика темы: файлы родительской темы (extends), затем свои поверх."""
-    files = {}
-    base = theme_extends(theme_name)
-    if base:
-        files.update(_static_files(base))
-    files.update(_static_files(theme_name))
-    return files
+    """Статика темы."""
+    return _static_files(theme_name)
 
 
 def theme_css_sources(theme_name: str) -> list[Path]:
-    """CSS темы: сначала CSS родительской темы (extends), затем свои правки."""
-    parts = []
-    base = theme_extends(theme_name)
-    if base:
-        base_css = theme_path(base) / "css" / "theme.css"
-        if base_css.is_file():
-            parts.append(base_css)
+    """CSS темы (без наследования — тема одна)."""
     own_css = theme_path(theme_name) / "css" / "theme.css"
-    if own_css.is_file() and own_css not in parts:
-        parts.append(own_css)
-    return parts
+    if own_css.is_file():
+        return [own_css]
+    return []
 
 
 def compile_theme(theme_name: str, out_root: Path | None = None, force: bool = False) -> dict:
@@ -158,20 +134,17 @@ def compile_styles(out_root: Path | None = None, force: bool = False) -> dict:
     return report
 
 
-def activate_theme(env: Environment, theme_name: str | None = None):
-    """Подключает тему: Jinja loader, макросы ui.*, список статики темы.
+def activate_theme(env: Environment):
+    """Подключает тему (единственную — DEFAULT_THEME): Jinja loader, макросы ui.*, список статики темы.
 
-    Компоненты темы перекрывают одноимённые компоненты темы по умолчанию.
+    Компоненты темы перекрывают одноимённые компоненты по умолчанию.
     Отсутствующие в теме компоненты берутся из DEFAULT_THEME.
     """
-    theme_name = resolve_theme(theme_name)
+    theme_name = DEFAULT_THEME
     theme_dir = theme_path(theme_name)
-    base_dir = theme_path(DEFAULT_THEME)
     themes_root = str(THEMES_DIR)
 
     theme_loaders = [FileSystemLoader(str(theme_dir))]
-    if theme_name != DEFAULT_THEME and base_dir.is_dir():
-        theme_loaders.append(FileSystemLoader(str(base_dir)))
 
     app = getattr(env.loader, "app", None)
     if app is not None:
@@ -194,8 +167,6 @@ def activate_theme(env: Environment, theme_name: str | None = None):
     macro_names = []
     registered = set()
     component_dirs = [theme_dir / "components"]
-    if theme_name != DEFAULT_THEME:
-        component_dirs.append(base_dir / "components")
     for components_dir in component_dirs:
         if not components_dir.is_dir():
             continue

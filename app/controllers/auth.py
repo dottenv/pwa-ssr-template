@@ -23,8 +23,7 @@ def _ctx(**extra):
     cfg = current_app.engine_config.load()
     ctx = {
         "engine_settings": cfg,
-        "active_theme": cfg.get("ui_theme") or current_app.config.get("UI_THEME") or DEFAULT_THEME,
-        "active_theme_mode": current_app.config.get("UI_THEME_MODE", "light"),
+        "active_theme": DEFAULT_THEME,
     }
     ctx.update(extra)
     return ctx

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}?v={{ app_version() }}">
 </head>
 {{ ui.body_open(
-  data_theme=active_theme_mode|default("light"),
+  data_theme="light",
   data_motion="full",
   data_page_transition="none",
   data_reveal="off",

@@ -2,23 +2,6 @@
 <div class="space-y-6 pb-24" id="settings-panel" data-upload-url="{{ url_for('main.upload_pwa_splash') }}">
   <div id="settings-form" class="space-y-6">
 
-    {% set common_content %}
-    <section class="space-y-4">
-      <div class="space-y-1">
-        <h3 class="text-base font-semibold">Тема</h3>
-        <p class="text-sm text-muted-foreground">Внешний вид интерфейса.</p>
-      </div>
-      {{ ui.select(
-      name="ui_theme",
-      label="Тема оформления",
-      options=available_themes,
-      value=(engine_settings.get('ui_theme') or active_theme),
-      placeholder="Выберите тему"
-      ) }}
-    </section>
-
-    {% endset %}
-
     {% set pwa_content %}
     {% set app_name = engine_settings.get('pwa_app_name') or 'Приложение' %}
     {% set splash_mode = engine_settings.get('pwa_splash_mode', 'icon') %}
@@ -156,13 +139,12 @@
 
     {{ ui.tabs(
     items=[
-    {"name": "common", "label": "Общие", "content": common_content},
     {"name": "pwa", "label": "PWA", "content": pwa_content},
     {"name": "haptics", "label": "Вибро-отклик", "content": haptics_content},
     {"name": "telegram", "label": "Telegram", "content": telegram_content},
     {"name": "ptr", "label": "Обновление жестом", "content": ptr_content}
     ],
-    active="common"
+    active="pwa"
     ) }}
 
     

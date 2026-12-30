@@ -1,6 +1,5 @@
 import os
 import secrets
-import threading
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -10,7 +9,7 @@ from .config import Config
 from .csrf import csrf_token, validate_csrf
 from .engine_config import EngineConfig
 from .extensions import db, migrate
-from .lib.loader import DEFAULT_THEME, activate_theme, compile_theme, resolve_theme, theme_path
+from .lib.loader import DEFAULT_THEME, activate_theme
 from . import models  # noqa: F401 — регистрирует модели перед db.create_all()
 
 
@@ -71,34 +70,12 @@ def create_app(test_config=None):
     from .template_watcher import maybe_start_template_watcher
     maybe_start_template_watcher(app)
 
-    # --- Jinja: шаблоны приложения + активная тема (из engine_settings или UI_THEME) ---
-    active_theme = resolve_theme(app.engine_config.get("ui_theme") or app.config.get("UI_THEME") or DEFAULT_THEME)
+    # --- Jinja: шаблоны приложения + тема (единая — basecoatui) ---
     templates_dir = Path(__file__).parent / "templates"
 
     app.jinja_loader = FileSystemLoader(str(templates_dir))
-    app.active_theme = None
-    theme_lock = threading.Lock()
-
-    def apply_theme(name: str | None) -> bool:
-        """Включает тему в этом процессе: CSS темы, Jinja loader и макросы ui.*.
-        Возвращает True, если тема изменилась."""
-        target = resolve_theme(name)
-        if target == app.active_theme:
-            return False
-        with theme_lock:
-            if target == app.active_theme:
-                return False
-            try:
-                compile_theme(target)
-            except Exception:
-                pass
-            app.jinja_env.cache.clear()
-            activate_theme(app.jinja_env, target)
-            app.active_theme = target
-        return True
-
-    app.apply_theme = apply_theme
-    apply_theme(active_theme)
+    # Подключаем тему: регистрируем ui.* макросы и подключаем loader темы.
+    activate_theme(app.jinja_env)
 
     from .controllers import bp
     from .controllers.auth import auth_bp
@@ -107,16 +84,6 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(telegram_bp)
-
-    @app.before_request
-    def sync_active_theme():
-        # Тему меняют в настройках или в другом воркере: включаем её здесь
-        # до отрисовки страницы, без перезапуска сервера.
-        if request.endpoint == "static":
-            return None
-        cfg = app.engine_config.load()
-        app.apply_theme(cfg.get("ui_theme") or app.config.get("UI_THEME"))
-        return None
 
     @app.after_request
     def html_cache_headers(response):
@@ -134,8 +101,7 @@ def create_app(test_config=None):
         cfg = app.engine_config.load()
         return {
             "engine_settings": cfg,
-            "active_theme": cfg.get("ui_theme") or app.config.get("UI_THEME") or DEFAULT_THEME,
-            "active_theme_mode": app.config.get("UI_THEME_MODE", "light"),
+            "active_theme": DEFAULT_THEME,
         }
 
     @app.errorhandler(404)

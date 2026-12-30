@@ -352,11 +352,6 @@
       }
       applyPtrDisabled();
       window.uiHaptic('success');
-      if (data.theme_changed) {
-        // Новая тема меняет и CSS, и Jinja-макросы: перерисовываем страницу целиком.
-        window.location.reload();
-        return;
-      }
       window.uiToast({ category: 'success', title: 'Сохранено', description: 'Настройки движка обновлены.', toasterId: 'toaster' });
       var form = document.getElementById('settings-form');
       if (form && form.__resetMainButtonSnapshot) form.__resetMainButtonSnapshot();
